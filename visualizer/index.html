@@ -150,15 +150,12 @@
           // Its output is zeroed and sent through a zero-gain sink, so no mic
           // sound can ever be heard from this page.
           const processor = context.createScriptProcessor(2048, 1, 1);
-          const mute = context.createGain();
-          mute.gain.value = 0;
 
           const floatSamples = new Float32Array(meter.fftSize);
           const byteSamples = new Uint8Array(meter.fftSize);
 
           processor.onaudioprocess = (event) => {
             const input = event.inputBuffer.getChannelData(0);
-            const output = event.outputBuffer.getChannelData(0);
             let sum = 0;
             const count = Math.min(input.length, floatSamples.length);
 
@@ -167,9 +164,12 @@
               floatSamples[i] = sample;
               byteSamples[i] = clamp(Math.round((sample + 1) * 127.5), 0, 255);
               sum += sample * sample;
-              output[i] = 0;
             }
-            for (let i = count; i < output.length; i++) output[i] = 0;
+
+            // Explicitly silence every output channel before it reaches speakers.
+            for (let channel = 0; channel < event.outputBuffer.numberOfChannels; channel++) {
+              event.outputBuffer.getChannelData(channel).fill(0);
+            }
 
             latestMicRms = Math.sqrt(sum / Math.max(1, count));
             processedAudioFrames++;
@@ -177,14 +177,12 @@
 
           source.connect(meter);
           meter.connect(processor);
-          processor.connect(mute);
-          mute.connect(context.destination);
+          processor.connect(context.destination);
 
           micStream = stream;
           audioContext = context;
           analyser = meter;
           processorNode = processor;
-          silentSink = mute;
           frequencyData = new Uint8Array(meter.frequencyBinCount);
           waveformData = byteSamples;
           waveformFloatData = floatSamples;
