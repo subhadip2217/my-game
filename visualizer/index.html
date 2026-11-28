@@ -218,9 +218,9 @@
         ctx.fillStyle = "#000";
         ctx.fillRect(0, 0, width, height);
 
-        const glow = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius * 2.15);
-        glow.addColorStop(0, "rgba(0, 62, 190," + (0.055 + pulse * 0.075) + ")");
-        glow.addColorStop(0.48, "rgba(0, 35, 115," + (0.035 + pulse * 0.035) + ")");
+        const glow = ctx.createRadialGradient(cx, cy, radius * 0.16, cx, cy, radius * 2.25);
+        glow.addColorStop(0, "rgba(0, 78, 225," + (0.075 + pulse * 0.09) + ")");
+        glow.addColorStop(0.42, "rgba(0, 43, 145," + (0.045 + pulse * 0.045) + ")");
         glow.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = glow;
         ctx.fillRect(cx - radius * 2.2, cy - radius * 2.2, radius * 4.4, radius * 4.4);
@@ -244,6 +244,59 @@
         }
         ctx.fillStyle = "rgba(93, 190, 255, " + (0.42 + voiceLevel * 0.2) + ")";
         ctx.fill();
+        ctx.restore();
+      }
+
+      function drawOrbitGuides(cx, cy, radius, now) {
+        // Fine orbital geometry sits behind the orb, like a precision-built energy core.
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.globalCompositeOperation = "screen";
+        ctx.rotate(-0.52 + Math.sin(now * 0.12) * 0.025);
+
+        const orbitGradient = ctx.createLinearGradient(-radius * 2, -radius, radius * 2, radius);
+        orbitGradient.addColorStop(0, "rgba(23, 89, 235, 0.08)");
+        orbitGradient.addColorStop(0.42, "rgba(93, 211, 255, 0.44)");
+        orbitGradient.addColorStop(0.72, "rgba(42, 125, 255, 0.24)");
+        orbitGradient.addColorStop(1, "rgba(23, 89, 235, 0.08)");
+
+        ctx.strokeStyle = orbitGradient;
+        ctx.lineWidth = 1.05;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.78, radius * 0.76, 0, 0, TAU);
+        ctx.stroke();
+
+        ctx.rotate(1.06);
+        ctx.strokeStyle = "rgba(49, 143, 255, 0.25)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, radius * 1.87, radius * 0.57, 0, 0, TAU);
+        ctx.stroke();
+
+        // A delicate dotted circumference gives the composition a technical finish.
+        ctx.setLineDash([1.2, 10]);
+        ctx.lineDashOffset = -now * 2.2;
+        ctx.strokeStyle = "rgba(102, 195, 255, 0.34)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius * 1.98, 0, TAU);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Small radial calibration marks are batched into one path.
+        ctx.rotate(-0.54);
+        ctx.beginPath();
+        for (let i = 0; i < 72; i++) {
+          const angle = (i / 72) * TAU;
+          const major = i % 9 === 0;
+          const inner = radius * (major ? 1.84 : 1.90);
+          const outer = radius * (major ? 2.00 : 1.96);
+          ctx.moveTo(Math.cos(angle) * inner, Math.sin(angle) * inner);
+          ctx.lineTo(Math.cos(angle) * outer, Math.sin(angle) * outer);
+        }
+        ctx.strokeStyle = "rgba(89, 175, 255, 0.34)";
+        ctx.lineWidth = 0.9;
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -275,13 +328,17 @@
         }
 
         // Two batched strokes replace 144 separately blurred draw calls.
-        ctx.strokeStyle = "rgba(35, 133, 255, 0.38)";
+        const spectrumGlow = ctx.createLinearGradient(cx - baseRadius * 2, cy - baseRadius * 2, cx + baseRadius * 2, cy + baseRadius * 2);
+        spectrumGlow.addColorStop(0, "rgba(36, 104, 255, 0.52)");
+        spectrumGlow.addColorStop(0.5, "rgba(100, 225, 255, 0.78)");
+        spectrumGlow.addColorStop(1, "rgba(31, 105, 255, 0.52)");
+        ctx.strokeStyle = spectrumGlow;
         ctx.shadowColor = "rgba(41, 155, 255, 0.78)";
         ctx.shadowBlur = 7 + pulse * 5;
         ctx.stroke();
 
         ctx.shadowBlur = 0;
-        ctx.strokeStyle = "rgba(105, 213, 255, 0.88)";
+        ctx.strokeStyle = "rgba(171, 238, 255, 0.92)";
         ctx.lineWidth = 1.05 + pulse * 0.45;
         ctx.stroke();
         ctx.restore();
@@ -387,6 +444,27 @@
           ctx.stroke();
         }
 
+        // Slow meridian curves make the centre feel like a glass sphere in motion.
+        ctx.save();
+        ctx.rotate(now * 0.09 + bass * 0.055);
+        ctx.strokeStyle = "rgba(171, 239, 255, " + (0.16 + pulse * 0.12) + ")";
+        ctx.lineWidth = 0.85;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, orbRadius * 0.34, orbRadius * 0.94, 0, 0, TAU);
+        ctx.ellipse(0, 0, orbRadius * 0.66, orbRadius * 0.96, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+
+        // A tiny luminous nucleus reacts to the voice energy.
+        const core = ctx.createRadialGradient(-orbRadius * 0.08, -orbRadius * 0.12, 0, 0, 0, orbRadius * (0.48 + pulse * 0.08));
+        core.addColorStop(0, "rgba(196, 250, 255, " + (0.12 + pulse * 0.12) + ")");
+        core.addColorStop(0.44, "rgba(50, 169, 255, 0.07)");
+        core.addColorStop(1, "rgba(0, 95, 255, 0)");
+        ctx.fillStyle = core;
+        ctx.beginPath();
+        ctx.arc(0, 0, orbRadius * 0.5, 0, TAU);
+        ctx.fill();
+
         ctx.restore();
 
         const highlight = ctx.createRadialGradient(
@@ -425,6 +503,37 @@
         ctx.restore();
       }
 
+      function drawOrbitSatellites(cx, cy, radius, now) {
+        const satellites = [
+          { angle: now * 0.24 + 0.55, orbit: 1.78, flatten: 0.76, size: 2.7 },
+          { angle: -now * 0.17 + 2.85, orbit: 1.98, flatten: 0.98, size: 1.9 },
+          { angle: now * 0.13 + 4.8, orbit: 1.69, flatten: 0.68, size: 2.2 }
+        ];
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const satellite of satellites) {
+          const angle = satellite.angle;
+          const x = cx + Math.cos(angle) * radius * satellite.orbit;
+          const y = cy + Math.sin(angle) * radius * satellite.orbit * satellite.flatten;
+
+          ctx.beginPath();
+          ctx.fillStyle = "rgba(174, 239, 255, 0.92)";
+          ctx.shadowColor = "rgba(36, 145, 255, 0.95)";
+          ctx.shadowBlur = 9 + pulse * 4;
+          ctx.arc(x, y, satellite.size + pulse * 0.7, 0, TAU);
+          ctx.fill();
+
+          ctx.shadowBlur = 0;
+          ctx.beginPath();
+          ctx.strokeStyle = "rgba(91, 190, 255, 0.52)";
+          ctx.lineWidth = 0.75;
+          ctx.arc(x, y, satellite.size + 4 + pulse * 2, 0, TAU);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       function draw(nowMs) {
         const delta = lastFrame ? Math.min((nowMs - lastFrame) / 1000, 0.05) : 0.016;
         lastFrame = nowMs;
@@ -440,10 +549,12 @@
         const now = time;
 
         drawBackground(cx, cy, baseRadius);
+        drawOrbitGuides(cx, cy, baseRadius, now);
         drawParticles(cx, cy, baseRadius * 1.56, now);
         drawSpectrumRing(cx, cy, outerRadius, now);
         drawWaveform(cx, cy, baseRadius * 1.19, now);
         drawOrb(cx, cy, baseRadius, now);
+        drawOrbitSatellites(cx, cy, baseRadius, now);
 
         if (micError) {
           ctx.save();
