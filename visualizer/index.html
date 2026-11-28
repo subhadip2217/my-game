@@ -80,7 +80,10 @@
       let waveformFloatData = null;
       let latestMicRms = 0;
       let processedAudioFrames = 0;
+      let lastAudioFrameAt = 0;
       let microphoneState = "idle";
+      let activeMicDeviceId = "";
+      let microphoneDevices = [];
 
       const particleCount = 42;
       const particles = Array.from({ length: particleCount }, (_, index) => {
@@ -106,7 +109,7 @@
       window.addEventListener("resize", resize, { passive: true });
       resize();
 
-      async function startMicrophone() {
+      async function startMicrophone(requestedDeviceId = "") {
         if (micActive || micStarting) return;
         micStarting = true;
         micError = false;
@@ -129,8 +132,16 @@
           context = new AudioContextClass({ latencyHint: "interactive" });
           const resumePromise = context.resume();
 
-          // Use the browser's default microphone without optional constraints.
-          stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          // Use a selected input when requested; otherwise use the browser default.
+          const audioRequest = requestedDeviceId
+            ? { audio: { deviceId: { exact: requestedDeviceId } }, video: false }
+            : { audio: true, video: false };
+          try {
+            stream = await navigator.mediaDevices.getUserMedia(audioRequest);
+          } catch (deviceError) {
+            if (!requestedDeviceId) throw deviceError;
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          }
           await resumePromise;
           if (context.state !== "running") await context.resume();
 
@@ -172,6 +183,7 @@
             }
 
             latestMicRms = Math.sqrt(sum / Math.max(1, count));
+            lastAudioFrameAt = performance.now();
             processedAudioFrames++;
           };
 
@@ -188,8 +200,13 @@
           waveformFloatData = floatSamples;
           latestMicRms = 0;
           processedAudioFrames = 0;
+          lastAudioFrameAt = performance.now();
+          activeMicDeviceId = audioTrack.getSettings().deviceId || requestedDeviceId || "";
           micActive = true;
           microphoneState = "active";
+          navigator.mediaDevices.enumerateDevices().then((devices) => {
+            microphoneDevices = devices.filter((device) => device.kind === "audioinput");
+          }).catch(() => {});
 
           audioTrack.addEventListener("ended", () => {
             micActive = false;
@@ -220,12 +237,56 @@
         if (!micActive) startMicrophone();
       });
 
-      window.addEventListener("keydown", (event) => {
+      async function restartMicrophone(deviceId = activeMicDeviceId) {
+        micActive = false;
+        micStarting = false;
+        microphoneState = "requesting";
+        if (processorNode) processorNode.onaudioprocess = null;
+        if (micStream) micStream.getTracks().forEach((track) => track.stop());
+        if (audioContext && audioContext.state !== "closed") {
+          try { await audioContext.close(); } catch (error) {}
+        }
+        micStream = null;
+        audioContext = null;
+        analyser = null;
+        processorNode = null;
+        frequencyData = null;
+        waveformData = null;
+        waveformFloatData = null;
+        latestMicRms = 0;
+        processedAudioFrames = 0;
+        micError = false;
+        await startMicrophone(deviceId || "");
+      }
+
+      window.addEventListener("keydown", async (event) => {
         if (event.key === "f" || event.key === "F") {
           if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
             document.documentElement.requestFullscreen().catch(() => {});
           } else if (document.fullscreenElement && document.exitFullscreen) {
             document.exitFullscreen().catch(() => {});
+          }
+        }
+
+        // M cycles through available microphones; R retries the selected input.
+        if (event.key === "m" || event.key === "M") {
+          if (!micActive || micStarting) return;
+          event.preventDefault();
+          try {
+            microphoneDevices = (await navigator.mediaDevices.enumerateDevices())
+              .filter((device) => device.kind === "audioinput" && device.deviceId);
+            if (microphoneDevices.length > 1) {
+              const current = microphoneDevices.findIndex((device) => device.deviceId === activeMicDeviceId);
+              const next = microphoneDevices[(current + 1) % microphoneDevices.length];
+              await restartMicrophone(next.deviceId);
+            }
+          } catch (error) { console.warn("Could not switch microphone:", error); }
+        }
+
+        if (event.key === "r" || event.key === "R") {
+          if (micActive && !micStarting) {
+            event.preventDefault();
+            await restartMicrophone(activeMicDeviceId);
           }
         }
       });
@@ -619,8 +680,15 @@
         lastFrame = nowMs;
         time += delta;
 
-        if (micActive) readMicrophone();
-        else pulse += (0.055 + Math.sin(time * 1.35) * 0.025 - pulse) * 0.045;
+        if (micActive) {
+          readMicrophone();
+          if (lastAudioFrameAt && performance.now() - lastAudioFrameAt > 2500) {
+            microphoneState = "error";
+            micError = true;
+          }
+        } else {
+          pulse += (0.055 + Math.sin(time * 1.35) * 0.025 - pulse) * 0.045;
+        }
 
         const cx = width * 0.5;
         const cy = height * 0.5;
