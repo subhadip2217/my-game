@@ -76,7 +76,7 @@
       let frequencyData = null;
       let waveformData = null;
 
-      const particleCount = 62;
+      const particleCount = 42;
       const particles = Array.from({ length: particleCount }, (_, index) => {
         const angle = index * 2.399963229728653;
         const distance = 0.94 + ((index * 37) % 100) / 100 * 0.94;
@@ -91,7 +91,7 @@
       function resize() {
         width = window.innerWidth;
         height = window.innerHeight;
-        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        dpr = Math.min(window.devicePixelRatio || 1, 1.25);
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -135,8 +135,8 @@
 
           const source = context.createMediaStreamSource(stream);
           const meter = context.createAnalyser();
-          meter.fftSize = 2048;
-          meter.smoothingTimeConstant = 0.72;
+          meter.fftSize = 1024;
+          meter.smoothingTimeConstant = 0.76;
           meter.minDecibels = -92;
           meter.maxDecibels = -12;
 
@@ -227,32 +227,34 @@
       }
 
       function drawParticles(cx, cy, orbitRadius, now) {
+        // Batch the decorative stars into one fill instead of blurring/filling each dot.
         ctx.save();
         ctx.globalCompositeOperation = "screen";
+        ctx.beginPath();
         for (const particle of particles) {
           const drift = now * 0.08 + particle.phase;
           const angle = particle.angle + now * 0.018;
           const distance = orbitRadius * particle.distance;
           const x = cx + Math.cos(angle) * distance;
           const y = cy + Math.sin(angle) * distance * 0.92;
-          const shimmer = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(drift)) + voiceLevel * 0.22;
-
-          ctx.beginPath();
-          ctx.fillStyle = "rgba(93, 190, 255, " + shimmer + ")";
-          ctx.shadowColor = "rgba(60, 155, 255, 0.85)";
-          ctx.shadowBlur = 8 + voiceLevel * 9;
-          ctx.arc(x, y, particle.size, 0, TAU);
-          ctx.fill();
+          const twinkle = 0.78 + 0.22 * Math.sin(drift);
+          const size = particle.size * (0.82 + voiceLevel * 0.18) * twinkle;
+          ctx.moveTo(x + size, y);
+          ctx.arc(x, y, size, 0, TAU);
         }
+        ctx.fillStyle = "rgba(93, 190, 255, " + (0.42 + voiceLevel * 0.2) + ")";
+        ctx.fill();
         ctx.restore();
       }
 
       function drawSpectrumRing(cx, cy, baseRadius, now) {
-        const count = 184;
+        const count = 144;
         const rotation = now * 0.035;
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         ctx.lineCap = "round";
+        ctx.lineWidth = 1.8 + pulse * 0.8;
+        ctx.beginPath();
 
         for (let i = 0; i < count; i++) {
           const angle = (i / count) * TAU + rotation;
@@ -265,27 +267,28 @@
           }
 
           const wave = waveformData ? (waveformData[(i * 7) % waveformData.length] - 128) / 128 : 0;
-          const length = 4 + magnitude * (48 + mids * 18) + Math.abs(wave) * pulse * 17;
+          const length = 4 + magnitude * (46 + mids * 16) + Math.abs(wave) * pulse * 15;
           const inner = baseRadius + Math.sin(angle * 3 + now * 0.8) * (2 + pulse * 3);
           const outer = inner + length;
-          const hue = 190 + Math.sin(angle * 0.7) * 15;
-          const alpha = 0.24 + magnitude * 0.72 + pulse * 0.12;
-
-          ctx.strokeStyle = "hsla(" + hue + ", 100%, " + (67 + magnitude * 16) + "%, " + alpha + ")";
-          ctx.lineWidth = 1.35 + magnitude * 2.25;
-          ctx.shadowColor = "rgba(41, 155, 255, 0.9)";
-          ctx.shadowBlur = 5 + magnitude * 13 + pulse * 4;
-          ctx.beginPath();
           ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
           ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
-          ctx.stroke();
         }
 
+        // Two batched strokes replace 144 separately blurred draw calls.
+        ctx.strokeStyle = "rgba(35, 133, 255, 0.38)";
+        ctx.shadowColor = "rgba(41, 155, 255, 0.78)";
+        ctx.shadowBlur = 7 + pulse * 5;
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "rgba(105, 213, 255, 0.88)";
+        ctx.lineWidth = 1.05 + pulse * 0.45;
+        ctx.stroke();
         ctx.restore();
       }
 
       function drawWaveform(cx, cy, baseRadius, now) {
-        const points = 300;
+        const points = 192;
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         ctx.beginPath();
@@ -308,7 +311,7 @@
         ctx.strokeStyle = "rgba(86, 203, 255, " + (0.34 + pulse * 0.42) + ")";
         ctx.lineWidth = 1.5 + pulse * 1.6;
         ctx.shadowColor = "rgba(28, 127, 255, 0.95)";
-        ctx.shadowBlur = 12 + pulse * 20;
+        ctx.shadowBlur = 8 + pulse * 12;
         ctx.stroke();
         ctx.restore();
       }
@@ -330,7 +333,7 @@
         ctx.fill();
 
         ctx.shadowColor = "rgba(30, 125, 255, 0.9)";
-        ctx.shadowBlur = 34 + pulse * 42;
+        ctx.shadowBlur = 20 + pulse * 22;
         ctx.beginPath();
         ctx.arc(cx, cy, orbRadius, 0, TAU);
 
