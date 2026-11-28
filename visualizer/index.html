@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <title>Blue Pulse — Voice Visualiser</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      min-height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+    }
+    body {
+      overscroll-behavior: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    canvas {
+      position: fixed;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      touch-action: manipulation;
+      cursor: default;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="visualizer" role="img" aria-label="Blue circular microphone visualiser. Click or tap anywhere to activate the microphone."></canvas>
+  <span class="sr-only">Click or tap anywhere to let the visualiser react to your microphone.</span>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("visualizer");
+      const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true });
+      const TAU = Math.PI * 2;
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+      let width = 0;
+      let height = 0;
+      let dpr = 1;
+      let time = 0;
+      let lastFrame = 0;
+      let pulse = 0;
+      let bass = 0;
+      let mids = 0;
+      let highs = 0;
+      let voiceLevel = 0;
+      let micError = false;
+      let micActive = false;
+      let micStream = null;
+      let audioContext = null;
+      let analyser = null;
+      let frequencyData = null;
+      let waveformData = null;
+
+      const particleCount = 62;
+      const particles = Array.from({ length: particleCount }, (_, index) => {
+        const angle = index * 2.399963229728653;
+        const distance = 0.94 + ((index * 37) % 100) / 100 * 0.94;
+        return {
+          angle,
+          distance,
+          size: 0.65 + ((index * 17) % 10) / 10 * 1.25,
+          phase: index * 1.73
+        };
+      });
+
+      function resize() {
+        width = window.innerWidth;
+        height = window.innerHeight;
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener("resize", resize, { passive: true });
+      resize();
+
+      async function startMicrophone() {
+        if (micActive) return;
+        micError = false;
+
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micError = true;
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({
+            audio: {
+              echoCancellation: false,
+              noiseSuppression: false,
+              autoGainControl: false,
+              channelCount: 1
+            },
+            video: false
+          });
+
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) throw new Error("Web Audio is unavailable");
+
+          const context = new AudioContextClass();
+          await context.resume();
+
+          const source = context.createMediaStreamSource(stream);
+          const meter = context.createAnalyser();
+          meter.fftSize = 2048;
+          meter.smoothingTimeConstant = 0.72;
+          meter.minDecibels = -92;
+          meter.maxDecibels = -12;
+
+          // Deliberately connect only to the analyser. Its output is left unconnected,
+          // so this page analyses the mic but never plays the microphone through speakers.
+          source.connect(meter);
+
+          micStream = stream;
+          audioContext = context;
+          analyser = meter;
+          frequencyData = new Uint8Array(meter.frequencyBinCount);
+          waveformData = new Uint8Array(meter.fftSize);
+          micActive = true;
+        } catch (error) {
+          micError = true;
+          console.warn("Microphone access was not started:", error);
+        }
+      }
+
+      canvas.addEventListener("pointerdown", () => {
+        if (!micActive) startMicrophone();
+      });
+
+      window.addEventListener("keydown", (event) => {
+        if (event.key === "f" || event.key === "F") {
+          if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          } else if (document.fullscreenElement && document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      });
+
+      function averageBand(data, start, end) {
+        let total = 0;
+        let count = 0;
+        for (let i = start; i < end && i < data.length; i++) {
+          total += data[i];
+          count++;
+        }
+        return count ? total / count / 255 : 0;
+      }
+
+      function readMicrophone() {
+        if (!analyser || !frequencyData || !waveformData) return;
+
+        analyser.getByteFrequencyData(frequencyData);
+        analyser.getByteTimeDomainData(waveformData);
+
+        let sum = 0;
+        for (let i = 0; i < waveformData.length; i++) {
+          const sample = (waveformData[i] - 128) / 128;
+          sum += sample * sample;
+        }
+
+        const rms = Math.sqrt(sum / waveformData.length);
+        const rawBass = averageBand(frequencyData, 2, 18);
+        const rawMids = averageBand(frequencyData, 18, 105);
+        const rawHighs = averageBand(frequencyData, 105, 300);
+
+        const gate = rms < 0.009 ? 0 : clamp((rms - 0.009) * 8.5, 0, 1);
+        const targetPulse = clamp(rms * 7.2 + rawBass * 0.25, 0, 1) * (gate > 0 ? 1 : 0.12);
+        const targetBass = clamp(rawBass * 2.0, 0, 1);
+        const targetMids = clamp(rawMids * 2.4, 0, 1);
+        const targetHighs = clamp(rawHighs * 3.0, 0, 1);
+
+        pulse += (targetPulse - pulse) * 0.34;
+        bass += (targetBass - bass) * 0.24;
+        mids += (targetMids - mids) * 0.22;
+        highs += (targetHighs - highs) * 0.2;
+        voiceLevel = Math.max(pulse, bass * 0.72, mids * 0.55);
+      }
+
+      function drawBackground(cx, cy, radius) {
+        ctx.fillStyle = "#000";
+        ctx.fillRect(0, 0, width, height);
+
+        const glow = ctx.createRadialGradient(cx, cy, radius * 0.2, cx, cy, radius * 2.15);
+        glow.addColorStop(0, "rgba(0, 62, 190," + (0.055 + pulse * 0.075) + ")");
+        glow.addColorStop(0.48, "rgba(0, 35, 115," + (0.035 + pulse * 0.035) + ")");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(cx - radius * 2.2, cy - radius * 2.2, radius * 4.4, radius * 4.4);
+      }
+
+      function drawParticles(cx, cy, orbitRadius, now) {
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        for (const particle of particles) {
+          const drift = now * 0.08 + particle.phase;
+          const angle = particle.angle + now * 0.018;
+          const distance = orbitRadius * particle.distance;
+          const x = cx + Math.cos(angle) * distance;
+          const y = cy + Math.sin(angle) * distance * 0.92;
+          const shimmer = 0.22 + 0.2 * (0.5 + 0.5 * Math.sin(drift)) + voiceLevel * 0.22;
+
+          ctx.beginPath();
+          ctx.fillStyle = "rgba(93, 190, 255, " + shimmer + ")";
+          ctx.shadowColor = "rgba(60, 155, 255, 0.85)";
+          ctx.shadowBlur = 8 + voiceLevel * 9;
+          ctx.arc(x, y, particle.size, 0, TAU);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function drawSpectrumRing(cx, cy, baseRadius, now) {
+        const count = 184;
+        const rotation = now * 0.035;
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.lineCap = "round";
+
+        for (let i = 0; i < count; i++) {
+          const angle = (i / count) * TAU + rotation;
+          let magnitude = 0;
+
+          if (frequencyData) {
+            const progress = i / (count - 1);
+            const bin = Math.min(frequencyData.length - 1, 2 + Math.floor(Math.pow(progress, 1.72) * 225));
+            magnitude = frequencyData[bin] / 255;
+          }
+
+          const wave = waveformData ? (waveformData[(i * 7) % waveformData.length] - 128) / 128 : 0;
+          const length = 4 + magnitude * (48 + mids * 18) + Math.abs(wave) * pulse * 17;
+          const inner = baseRadius + Math.sin(angle * 3 + now * 0.8) * (2 + pulse * 3);
+          const outer = inner + length;
+          const hue = 190 + Math.sin(angle * 0.7) * 15;
+          const alpha = 0.24 + magnitude * 0.72 + pulse * 0.12;
+
+          ctx.strokeStyle = "hsla(" + hue + ", 100%, " + (67 + magnitude * 16) + "%, " + alpha + ")";
+          ctx.lineWidth = 1.35 + magnitude * 2.25;
+          ctx.shadowColor = "rgba(41, 155, 255, 0.9)";
+          ctx.shadowBlur = 5 + magnitude * 13 + pulse * 4;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(angle) * inner, cy + Math.sin(angle) * inner);
+          ctx.lineTo(cx + Math.cos(angle) * outer, cy + Math.sin(angle) * outer);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+      }
+
+      function drawWaveform(cx, cy, baseRadius, now) {
+        const points = 300;
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.beginPath();
+
+        for (let i = 0; i <= points; i++) {
+          const angle = (i / points) * TAU;
+          const sampleIndex = waveformData ? Math.floor((i / points) * waveformData.length) : 0;
+          const sample = waveformData ? (waveformData[sampleIndex] - 128) / 128 : 0;
+          const spectral = frequencyData ? frequencyData[Math.floor((i / points) * 150) + 2] / 255 : 0;
+          const displacement = sample * (8 + pulse * 31) + spectral * (4 + mids * 17);
+          const radius = baseRadius + displacement;
+          const x = cx + Math.cos(angle) * radius;
+          const y = cy + Math.sin(angle) * radius;
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(86, 203, 255, " + (0.34 + pulse * 0.42) + ")";
+        ctx.lineWidth = 1.5 + pulse * 1.6;
+        ctx.shadowColor = "rgba(28, 127, 255, 0.95)";
+        ctx.shadowBlur = 12 + pulse * 20;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawOrb(cx, cy, radius, now) {
+        const orbRadius = radius * (1 + pulse * 0.075 + bass * 0.025);
+        const tilt = Math.sin(now * 0.22) * 0.035 + (mids - bass) * 0.025;
+
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+
+        const aura = ctx.createRadialGradient(cx, cy, orbRadius * 0.55, cx, cy, orbRadius * 1.55);
+        aura.addColorStop(0, "rgba(30, 115, 255, " + (0.13 + pulse * 0.12) + ")");
+        aura.addColorStop(0.56, "rgba(10, 83, 225, " + (0.12 + bass * 0.08) + ")");
+        aura.addColorStop(1, "rgba(0, 20, 70, 0)");
+        ctx.fillStyle = aura;
+        ctx.beginPath();
+        ctx.arc(cx, cy, orbRadius * 1.55, 0, TAU);
+        ctx.fill();
+
+        ctx.shadowColor = "rgba(30, 125, 255, 0.9)";
+        ctx.shadowBlur = 34 + pulse * 42;
+        ctx.beginPath();
+        ctx.arc(cx, cy, orbRadius, 0, TAU);
+
+        const sphere = ctx.createRadialGradient(
+          cx - orbRadius * 0.36, cy - orbRadius * 0.42, orbRadius * 0.025,
+          cx + orbRadius * 0.04, cy + orbRadius * 0.04, orbRadius * 1.08
+        );
+        sphere.addColorStop(0, "#bafaff");
+        sphere.addColorStop(0.11, "#54dcff");
+        sphere.addColorStop(0.31, "#168fff");
+        sphere.addColorStop(0.57, "#1050d5");
+        sphere.addColorStop(0.82, "#08216e");
+        sphere.addColorStop(1, "#020716");
+        ctx.fillStyle = sphere;
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, orbRadius * 0.992, 0, TAU);
+        ctx.clip();
+
+        const shine = ctx.createRadialGradient(
+          cx - orbRadius * 0.33, cy - orbRadius * 0.45, 0,
+          cx - orbRadius * 0.18, cy - orbRadius * 0.28, orbRadius * 0.95
+        );
+        shine.addColorStop(0, "rgba(255, 255, 255, 0.44)");
+        shine.addColorStop(0.22, "rgba(144, 241, 255, 0.12)");
+        shine.addColorStop(0.7, "rgba(0, 120, 255, 0.015)");
+        shine.addColorStop(1, "rgba(0, 0, 0, 0.2)");
+        ctx.fillStyle = shine;
+        ctx.fillRect(cx - orbRadius, cy - orbRadius, orbRadius * 2, orbRadius * 2);
+
+        ctx.translate(cx, cy);
+        ctx.rotate(tilt + now * 0.035);
+        ctx.strokeStyle = "rgba(154, 226, 255, " + (0.12 + pulse * 0.13) + ")";
+        ctx.lineWidth = 0.8 + pulse * 0.5;
+
+        for (let i = -2; i <= 2; i++) {
+          const offset = i * orbRadius * 0.31;
+          const ellipseWidth = Math.sqrt(Math.max(0.08, 1 - Math.pow(offset / (orbRadius * 1.15), 2))) * orbRadius;
+          ctx.beginPath();
+          ctx.ellipse(0, offset * 0.38, ellipseWidth, orbRadius * 0.88, 0, 0, TAU);
+          ctx.stroke();
+        }
+
+        for (let i = -2; i <= 2; i++) {
+          const offset = i * orbRadius * 0.32;
+          ctx.beginPath();
+          ctx.ellipse(0, offset, orbRadius * 0.96, orbRadius * 0.25, 0, 0, TAU);
+          ctx.stroke();
+        }
+
+        ctx.restore();
+
+        const highlight = ctx.createRadialGradient(
+          cx - orbRadius * 0.37, cy - orbRadius * 0.45, 0,
+          cx - orbRadius * 0.24, cy - orbRadius * 0.31, orbRadius * 0.48
+        );
+        highlight.addColorStop(0, "rgba(255,255,255," + (0.26 + pulse * 0.1) + ")");
+        highlight.addColorStop(0.3, "rgba(166,245,255,0.09)");
+        highlight.addColorStop(1, "rgba(100,200,255,0)");
+        ctx.fillStyle = highlight;
+        ctx.beginPath();
+        ctx.ellipse(cx - orbRadius * 0.2, cy - orbRadius * 0.27, orbRadius * 0.47, orbRadius * 0.23, -0.65, 0, TAU);
+        ctx.fill();
+
+        ctx.restore();
+
+        // A pair of fine orbital ellipses gives the centre sphere extra depth.
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.48 + Math.sin(now * 0.16) * 0.045);
+        ctx.strokeStyle = "rgba(75, 182, 255, " + (0.28 + pulse * 0.2) + ")";
+        ctx.lineWidth = 1.15;
+        ctx.shadowColor = "rgba(32, 129, 255, 0.9)";
+        ctx.shadowBlur = 12 + pulse * 8;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, orbRadius * 1.29, orbRadius * 0.36, 0, 0, TAU);
+        ctx.stroke();
+
+        ctx.rotate(1.15);
+        ctx.strokeStyle = "rgba(67, 151, 255, 0.25)";
+        ctx.lineWidth = 0.9;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, orbRadius * 1.23, orbRadius * 0.31, 0, 0, TAU);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function draw(nowMs) {
+        const delta = lastFrame ? Math.min((nowMs - lastFrame) / 1000, 0.05) : 0.016;
+        lastFrame = nowMs;
+        time += delta;
+
+        if (micActive) readMicrophone();
+        else pulse += (0.055 + Math.sin(time * 1.35) * 0.025 - pulse) * 0.045;
+
+        const cx = width * 0.5;
+        const cy = height * 0.5;
+        const baseRadius = Math.min(width, height) * 0.166;
+        const outerRadius = baseRadius * 1.34;
+        const now = time;
+
+        drawBackground(cx, cy, baseRadius);
+        drawParticles(cx, cy, baseRadius * 1.56, now);
+        drawSpectrumRing(cx, cy, outerRadius, now);
+        drawWaveform(cx, cy, baseRadius * 1.19, now);
+        drawOrb(cx, cy, baseRadius, now);
+
+        if (micError) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+          ctx.strokeStyle = "rgba(255, 72, 112, " + (0.12 + 0.08 * (0.5 + 0.5 * Math.sin(now * 3))) + ")";
+          ctx.lineWidth = 2;
+          ctx.shadowColor = "rgba(255, 30, 90, 0.8)";
+          ctx.shadowBlur = 22;
+          ctx.beginPath();
+          ctx.arc(cx, cy, baseRadius * 1.72, 0, TAU);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(draw);
+      }
+
+      requestAnimationFrame(draw);
+
+      window.addEventListener("pagehide", () => {
+        if (micStream) micStream.getTracks().forEach((track) => track.stop());
+        if (audioContext && audioContext.state !== "closed") audioContext.close().catch(() => {});
+      });
+    })();
+  </script>
+</body>
+</html>
