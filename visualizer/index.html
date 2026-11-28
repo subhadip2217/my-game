@@ -69,6 +69,7 @@
       let voiceLevel = 0;
       let micError = false;
       let micActive = false;
+      let micStarting = false;
       let micStream = null;
       let audioContext = null;
       let analyser = null;
@@ -100,16 +101,27 @@
       resize();
 
       async function startMicrophone() {
-        if (micActive) return;
+        if (micActive || micStarting) return;
+        micStarting = true;
         micError = false;
 
         if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          micStarting = false;
           micError = true;
           return;
         }
 
+        let context = null;
+        let stream = null;
         try {
-          const stream = await navigator.mediaDevices.getUserMedia({
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) throw new Error("Web Audio is unavailable");
+
+          // Start/resume the audio engine directly inside the user's click gesture.
+          context = new AudioContextClass();
+          const resumePromise = context.resume();
+
+          stream = await navigator.mediaDevices.getUserMedia({
             audio: {
               echoCancellation: false,
               noiseSuppression: false,
@@ -118,12 +130,8 @@
             },
             video: false
           });
-
-          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-          if (!AudioContextClass) throw new Error("Web Audio is unavailable");
-
-          const context = new AudioContextClass();
-          await context.resume();
+          await resumePromise;
+          if (context.state !== "running") await context.resume();
 
           const source = context.createMediaStreamSource(stream);
           const meter = context.createAnalyser();
@@ -142,7 +150,11 @@
           frequencyData = new Uint8Array(meter.frequencyBinCount);
           waveformData = new Uint8Array(meter.fftSize);
           micActive = true;
+          micStarting = false;
         } catch (error) {
+          micStarting = false;
+          if (stream) stream.getTracks().forEach((track) => track.stop());
+          if (context && context.state !== "closed") context.close().catch(() => {});
           micError = true;
           console.warn("Microphone access was not started:", error);
         }
