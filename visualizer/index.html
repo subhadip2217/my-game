@@ -235,6 +235,9 @@
 
       canvas.addEventListener("pointerdown", () => {
         if (!micActive) startMicrophone();
+        else if (microphoneState === "error" || microphoneState === "muted") {
+          restartMicrophone(activeMicDeviceId);
+        }
       });
 
       async function restartMicrophone(deviceId = activeMicDeviceId) {
@@ -325,7 +328,10 @@
         highs += (targetHighs - highs) * 0.24;
         voiceLevel = Math.max(pulse, bass * 0.82, mids * 0.66);
 
-        if (processedAudioFrames > 0) microphoneState = rms > 0.0022 ? "signal" : "active";
+        if (processedAudioFrames > 0) {
+          microphoneState = rms > 0.0022 ? "signal" : "active";
+          micError = false;
+        }
       }
 
       function drawBackground(cx, cy, radius) {
