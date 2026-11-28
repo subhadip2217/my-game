@@ -73,8 +73,10 @@
       let micStream = null;
       let audioContext = null;
       let analyser = null;
+      let silentSink = null;
       let frequencyData = null;
       let waveformData = null;
+      let waveformFloatData = null;
 
       const particleCount = 42;
       const particles = Array.from({ length: particleCount }, (_, index) => {
@@ -118,37 +120,56 @@
           if (!AudioContextClass) throw new Error("Web Audio is unavailable");
 
           // Start/resume the audio engine directly inside the user's click gesture.
-          context = new AudioContextClass();
+          context = new AudioContextClass({ latencyHint: "interactive" });
           const resumePromise = context.resume();
 
-          stream = await navigator.mediaDevices.getUserMedia({
-            audio: {
-              echoCancellation: false,
-              noiseSuppression: false,
-              autoGainControl: false,
-              channelCount: 1
-            },
-            video: false
-          });
+          // Prefer clean input, but fall back to the browser's default microphone
+          // constraints if a device or browser rejects one of these options.
+          try {
+            stream = await navigator.mediaDevices.getUserMedia({
+              audio: {
+                echoCancellation: false,
+                noiseSuppression: false,
+                autoGainControl: true
+              },
+              video: false
+            });
+          } catch (constraintError) {
+            if (constraintError.name !== "OverconstrainedError" &&
+                constraintError.name !== "TypeError") throw constraintError;
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+          }
+
           await resumePromise;
           if (context.state !== "running") await context.resume();
 
+          const audioTrack = stream.getAudioTracks()[0];
+          if (!audioTrack || audioTrack.readyState !== "live") {
+            throw new Error("The selected microphone did not provide a live audio track");
+          }
+
           const source = context.createMediaStreamSource(stream);
           const meter = context.createAnalyser();
-          meter.fftSize = 1024;
-          meter.smoothingTimeConstant = 0.76;
-          meter.minDecibels = -92;
-          meter.maxDecibels = -12;
+          meter.fftSize = 2048;
+          meter.smoothingTimeConstant = 0.68;
+          meter.minDecibels = -100;
+          meter.maxDecibels = -10;
 
-          // Deliberately connect only to the analyser. Its output is left unconnected,
-          // so this page analyses the mic but never plays the microphone through speakers.
+          // Keep the Web Audio graph actively pulled by the output device, but
+          // pass absolute silence to the speakers. The mic is never audible here.
+          const mute = context.createGain();
+          mute.gain.value = 0;
           source.connect(meter);
+          meter.connect(mute);
+          mute.connect(context.destination);
 
           micStream = stream;
           audioContext = context;
           analyser = meter;
+          silentSink = mute;
           frequencyData = new Uint8Array(meter.frequencyBinCount);
           waveformData = new Uint8Array(meter.fftSize);
+          waveformFloatData = new Float32Array(meter.fftSize);
           micActive = true;
           micStarting = false;
         } catch (error) {
@@ -185,33 +206,37 @@
       }
 
       function readMicrophone() {
-        if (!analyser || !frequencyData || !waveformData) return;
+        if (!analyser || !frequencyData || !waveformData || !waveformFloatData) return;
 
         analyser.getByteFrequencyData(frequencyData);
         analyser.getByteTimeDomainData(waveformData);
+        analyser.getFloatTimeDomainData(waveformFloatData);
 
+        // Float samples provide a more accurate signal level than 8-bit waveform data.
         let sum = 0;
-        for (let i = 0; i < waveformData.length; i++) {
-          const sample = (waveformData[i] - 128) / 128;
+        for (let i = 0; i < waveformFloatData.length; i++) {
+          const sample = waveformFloatData[i];
           sum += sample * sample;
         }
 
-        const rms = Math.sqrt(sum / waveformData.length);
-        const rawBass = averageBand(frequencyData, 2, 18);
-        const rawMids = averageBand(frequencyData, 18, 105);
-        const rawHighs = averageBand(frequencyData, 105, 300);
+        const rms = Math.sqrt(sum / waveformFloatData.length);
+        const rawBass = averageBand(frequencyData, 2, 24);
+        const rawMids = averageBand(frequencyData, 24, 180);
+        const rawHighs = averageBand(frequencyData, 180, 420);
 
-        const gate = rms < 0.009 ? 0 : clamp((rms - 0.009) * 8.5, 0, 1);
-        const targetPulse = clamp(rms * 7.2 + rawBass * 0.25, 0, 1) * (gate > 0 ? 1 : 0.12);
-        const targetBass = clamp(rawBass * 2.0, 0, 1);
-        const targetMids = clamp(rawMids * 2.4, 0, 1);
-        const targetHighs = clamp(rawHighs * 3.0, 0, 1);
+        // A lower noise gate and stronger gain make ordinary speaking audible
+        // to the visualiser, including quieter laptop microphones.
+        const gate = rms < 0.0028 ? 0 : clamp((rms - 0.0028) * 24, 0, 1);
+        const targetPulse = clamp((rms - 0.0022) * 21 + rawBass * 0.32, 0, 1) * (gate > 0 ? 1 : 0.06);
+        const targetBass = clamp(rawBass * 2.25, 0, 1);
+        const targetMids = clamp(rawMids * 2.65, 0, 1);
+        const targetHighs = clamp(rawHighs * 3.15, 0, 1);
 
-        pulse += (targetPulse - pulse) * 0.34;
-        bass += (targetBass - bass) * 0.24;
-        mids += (targetMids - mids) * 0.22;
-        highs += (targetHighs - highs) * 0.2;
-        voiceLevel = Math.max(pulse, bass * 0.72, mids * 0.55);
+        pulse += (targetPulse - pulse) * 0.42;
+        bass += (targetBass - bass) * 0.28;
+        mids += (targetMids - mids) * 0.26;
+        highs += (targetHighs - highs) * 0.22;
+        voiceLevel = Math.max(pulse, bass * 0.8, mids * 0.62);
       }
 
       function drawBackground(cx, cy, radius) {
@@ -573,6 +598,12 @@
       }
 
       requestAnimationFrame(draw);
+
+      document.addEventListener("visibilitychange", () => {
+        if (!document.hidden && audioContext && audioContext.state === "suspended") {
+          audioContext.resume().catch(() => {});
+        }
+      });
 
       window.addEventListener("pagehide", () => {
         if (micStream) micStream.getTracks().forEach((track) => track.stop());
