@@ -19,4 +19,4 @@ Import `subhadip2217/my-game` into Vercel and choose the `hand-cricket` branch. 
 The project can also be served by any static web server. For local testing, serve the repository folder over HTTP rather than opening the file with `file://`.
 
 ## Migration
-The migration file is `supabase/migrations/20261208085346_hand_cricket_multiplayer.sql`. It has already been applied to the connected Supabase project.
+The migrations are `supabase/migrations/20261208085346_hand_cricket_multiplayer.sql` and `supabase/migrations/20261208120000_hand_cricket_rematch.sql`. Both have been applied to the connected Supabase project. Rematches keep the same room and players while each completed match remains counted in the leaderboard.
