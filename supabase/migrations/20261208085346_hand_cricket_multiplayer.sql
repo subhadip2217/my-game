@@ -43,7 +43,7 @@ create table if not exists private.hc_results (
 
 create or replace function public.hc_create_room(p_name text,p_overs integer default 2)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_code text; v_token text:=pg_catalog.gen_random_uuid()::text; v_room_id uuid; v_name text:=pg_catalog.left(pg_catalog.btrim(pg_catalog.coalesce(p_name,'')),24);
+declare v_code text; v_token text:=pg_catalog.gen_random_uuid()::text; v_room_id uuid; v_name text:=pg_catalog.left(pg_catalog.btrim(coalesce(p_name,'')),24);
 begin
  if v_name='' then raise exception 'Enter a display name.'; end if;
  if p_overs is null or p_overs<1 or p_overs>20 then raise exception 'Overs must be between 1 and 20.'; end if;
@@ -56,8 +56,8 @@ end; $$;
 
 create or replace function public.hc_join_room(p_code text,p_name text,p_role text default 'player')
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_room private.hc_rooms%rowtype; v_name text:=pg_catalog.left(pg_catalog.btrim(pg_catalog.coalesce(p_name,'')),24);
-v_role text:=pg_catalog.lower(pg_catalog.btrim(pg_catalog.coalesce(p_role,'player'))); v_seat smallint; v_token text:=pg_catalog.gen_random_uuid()::text;
+declare v_room private.hc_rooms%rowtype; v_name text:=pg_catalog.left(pg_catalog.btrim(coalesce(p_name,'')),24);
+v_role text:=pg_catalog.lower(pg_catalog.btrim(coalesce(p_role,'player'))); v_seat smallint; v_token text:=pg_catalog.gen_random_uuid()::text;
 begin
  if v_name='' then raise exception 'Enter a display name.'; end if;
  if v_role not in ('player','spectator') then raise exception 'Choose player or spectator.'; end if;
@@ -173,7 +173,7 @@ end; $$;
 
 create or replace function public.hc_send_chat(p_code text,p_token text,p_message text)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare v_room_id uuid; v_name text; v_message text:=pg_catalog.btrim(pg_catalog.coalesce(p_message,'')); v_chat private.hc_chat%rowtype;
+declare v_room_id uuid; v_name text; v_message text:=pg_catalog.btrim(coalesce(p_message,'')); v_chat private.hc_chat%rowtype;
 begin
  if pg_catalog.char_length(v_message)<1 or pg_catalog.char_length(v_message)>300 then raise exception 'Messages must be between 1 and 300 characters.'; end if;
  select id into v_room_id from private.hc_rooms where code=pg_catalog.upper(pg_catalog.btrim(p_code));
