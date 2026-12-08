@@ -9,6 +9,7 @@ A no-install, responsive browser game for classic hand cricket.
 - Classic batting rule: matching numbers are OUT; otherwise the batter scores their number.
 - Configurable 1, 2, 3, 5, 10, or 20 overs per innings.
 - Automatic innings switch, target chase, live score, ball history, room chat, and leaderboard.
+- Play rematches in the same room; keep both players and chat, and count every completed match on the leaderboard.
 
 ## Backend
 The game uses the existing `hand-drive` Supabase project. Game tables live in the non-exposed `private` schema. Browser clients call restricted `hc_*` database functions; the client contains only the public publishable key, never a service-role key.
