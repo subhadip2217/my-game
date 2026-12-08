@@ -1,0 +1,22 @@
+# Hand Cricket
+
+A no-install, responsive browser game for classic hand cricket.
+
+## Included
+- Private invite rooms with a shareable URL or 12-character code.
+- Two player seats; additional guests can join as spectators.
+- Simultaneous secret number picks (1–6) so the opponent cannot see a pick early.
+- Classic batting rule: matching numbers are OUT; otherwise the batter scores their number.
+- Configurable 1, 2, 3, 5, 10, or 20 overs per innings.
+- Automatic innings switch, target chase, live score, ball history, room chat, and leaderboard.
+
+## Backend
+The game uses the existing `hand-drive` Supabase project. Game tables live in the non-exposed `private` schema. Browser clients call restricted `hc_*` database functions; the client contains only the public publishable key, never a service-role key.
+
+## Deploy
+Import `subhadip2217/my-game` into Vercel and choose the `hand-cricket` branch. Set the framework preset to **Other**, use no build command, and publish the repository root as static output. The game URL will be `https://YOUR-DEPLOYMENT/hand-cricket/`.
+
+The project can also be served by any static web server. For local testing, serve the repository folder over HTTP rather than opening the file with `file://`.
+
+## Migration
+The migration file is `supabase/migrations/20261208085346_hand_cricket_multiplayer.sql`. It has already been applied to the connected Supabase project.
