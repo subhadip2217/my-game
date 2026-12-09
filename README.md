@@ -32,7 +32,8 @@ Remember choosing numbers with your fingers during a school break? This is that 
 - **Create a room** and share its invite link or room code.
 - **Join the toss** when the second player arrives. The toss winner chooses to bat or bowl.
 - **Pick a number from 1 to 6** at the same time as your opponent.
-- **Score runs** when the numbers do not match. A matching number means the batter is out.
+- **Choose the wicket limit** (1, 2, 3, 5 or 10 wickets per player) along with overs before creating a room.
+- **Score runs** when the numbers do not match. A matching number costs the batter a wicket; the innings ends only at the selected wicket or overs limit.
 - **Chase the target** and win the match. Then play a rematch in the same room!
 
 ## 🎬 Two little stories
@@ -63,20 +64,22 @@ The story button on the game opens two animated school memories. Pick either one
 | ✋ Secret picks | Both players choose 1–6 simultaneously |
 | 🏏 Classic rules | Matching numbers take the batter out; other picks score runs |
 | ⏱️ Flexible overs | Choose 1, 2, 3, 5, 10, or 20 overs |
+| 🎯 Wicket settings | Choose 1, 2, 3, 5, or 10 wickets per player |
 | 📊 Live match view | Follow the score, target, and ball-by-ball history |
 | 👀 Spectators | Let others watch the match |
 | 💬 Room chat | Talk while the match is happening |
 | 🔁 Rematches | Play again in the same room without losing the room or players |
 | 🥇 Leaderboard | Keep track of completed-match wins |
-| 🎉 Match effects | Animated celebrations for fours, sixes, and wickets |
+| 🎉 Match effects | Match setup intro, wicket-by-wicket / last-wicket alerts, innings-change animation, and celebrations for fours and sixes |
 
 ## 🎮 Match rules
 
 1. Two players enter the same room. The game runs a toss.
 2. The toss winner chooses to bat or bowl.
 3. On each ball, both players secretly pick a number from **1–6**.
-4. If the numbers match, the batter is **OUT**. Otherwise, the batter adds their number to the score.
-5. After the innings, the other player chases the target. The higher score wins.
+4. If the numbers match, the batter loses one wicket. Otherwise, the batter adds their number to the score.
+5. An innings ends when the selected wickets are used or the selected overs are completed.
+6. After the innings, the other player chases the target. The higher score wins.
 
 ## 🧰 Built with
 
@@ -106,6 +109,7 @@ The SQL migrations are in [`hand-cricket/supabase/migrations/`](hand-cricket/sup
 2. `20261208120000_hand_cricket_rematch.sql`
 3. `20261208140000_hand_cricket_toss_and_animations.sql`
 4. `20261208160000_hand_cricket_presence_and_wicket_status.sql`
+5. `20261209061028_hand_cricket_wicket_limit.sql`
 
 They have already been applied to the Supabase project used by the live game. For a separate Supabase project, review and apply the migrations in order, then update the frontend's project URL and publishable key in `hand-cricket/index.html`.
 
@@ -139,7 +143,8 @@ my-game/
             ├── 20261208085346_hand_cricket_multiplayer.sql
             ├── 20261208120000_hand_cricket_rematch.sql
             ├── 20261208140000_hand_cricket_toss_and_animations.sql
-            └── 20261208160000_hand_cricket_presence_and_wicket_status.sql
+            ├── 20261208160000_hand_cricket_presence_and_wicket_status.sql
+            └── 20261209061028_hand_cricket_wicket_limit.sql
 ```
 
 ---

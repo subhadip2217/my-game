@@ -8,11 +8,11 @@ A no-install, responsive browser game for classic hand cricket.
 - Two player seats; additional guests can join as spectators.
 - Simultaneous secret number picks (1–6) so the opponent cannot see a pick early.
 - Classic batting rule: matching numbers are OUT; otherwise the batter scores their number.
-- Configurable 1, 2, 3, 5, 10, or 20 overs per innings.
+- Configurable 1, 2, 3, 5, 10, or 20 overs per innings, plus 1, 2, 3, 5, or 10 wickets per player.
 - Automatic innings switch, target chase, live score, ball history, room chat, and leaderboard.
 - Same-room rematches, with each completed match counted on the leaderboard.
 - Server-side toss when the second player joins and before rematches; the toss winner chooses to bat or bowl.
-- Animated celebrations for fours and sixes, plus a wicket-out effect.
+- A match setup intro showing overs and wickets, wicket-by-wicket and last-wicket alerts, an innings-change animation, and celebrations for fours and sixes.
 - Two animated stories: **The Last Over** and **Chemistry Lab Memories**.
 
 ## Backend
@@ -37,5 +37,6 @@ The Hand Cricket migrations are kept in `hand-cricket/supabase/migrations/`:
 2. `20261208120000_hand_cricket_rematch.sql` — same-room rematches and completed-match leaderboard accounting.
 3. `20261208140000_hand_cricket_toss_and_animations.sql` — server-selected toss winner and bat/bowl choice, including rematches.
 4. `20261208160000_hand_cricket_presence_and_wicket_status.sql` — player presence and wicket status handling.
+5. `20261209061028_hand_cricket_wicket_limit.sql` — configurable wickets per player and server-side innings-end rules.
 
-These migrations have already been applied to the connected Supabase project. Keep them in version control for reproducibility; do not reapply them to the live database unless intentionally resetting or migrating a new environment.
+These migrations have already been applied to the connected Supabase project. Keep them in version control for reproducibility; do not reapply them to the live database unless intentionally resetting or migrating a new environment. The wicket-limit migration has already been applied to the live project.
