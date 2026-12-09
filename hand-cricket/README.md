@@ -5,6 +5,7 @@ A no-install, responsive browser game for classic hand cricket.
 ## Included
 
 - Private invite rooms with a shareable URL or 12-character code.
+- Invitation links open a focused join-only page with the room code filled in; the regular home page puts joining before room creation.
 - Two player seats; additional guests can join as spectators.
 - Simultaneous secret number picks (1–6) so the opponent cannot see a pick early.
 - Classic batting rule: matching numbers are OUT; otherwise the batter scores their number.
