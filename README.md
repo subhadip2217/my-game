@@ -61,6 +61,7 @@ The story button on the game opens two animated school memories. Pick either one
 | Feature | What it does |
 | --- | --- |
 | 🔐 Private rooms | Create an invite-only room with a shareable link or room code |
+| 🔗 Direct invites | Shared links open a join-only screen with the room code prefilled |
 | 🪙 Fair toss | A server-side toss decides who gets to choose bat or bowl |
 | ✋ Secret picks | Both players choose 1–6 simultaneously |
 | 🏏 Classic rules | Matching numbers take the batter out; other picks score runs |
