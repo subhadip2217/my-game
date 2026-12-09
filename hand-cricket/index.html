@@ -30,6 +30,19 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .story-video-badge{position:absolute;left:12px;bottom:12px;background:#061e22d9;border:1px solid #5f9f85;border-radius:12px;color:#dffff2;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:1px}
 .story-copy{max-width:720px;margin:16px auto 0;text-align:center;color:#c4dcd4;font-size:14px;line-height:1.7}
 .story-ending{margin-top:10px;color:#ffdf92;font:700 16px Outfit}
+.story-chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:26px auto 0}
+.story-option{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;width:100%;padding:20px;text-align:left;color:var(--text);border:1px solid #36766a;border-radius:18px;background:linear-gradient(145deg,#143f40,#09252b);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.story-option:hover,.story-option:focus-visible{transform:translateY(-3px);border-color:var(--mint);background:linear-gradient(145deg,#18534b,#0b3035);outline:none}
+.story-option-number{font:800 11px Outfit;letter-spacing:1.8px;color:var(--mint);text-transform:uppercase}
+.story-option h3{font:700 21px Outfit;margin:0;line-height:1.2}
+.story-option p{margin:0;color:#b7d4cb;font-size:13px;line-height:1.55}
+.story-option-action{margin-top:auto;color:#9bffda;font-size:12px;font-weight:800}
+.story-viewer[hidden],.story-chooser[hidden]{display:none!important}
+.story-back{border:1px solid #355c61;background:#09252b;color:#dffff2;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.story-back:hover{background:#17434a;border-color:var(--mint)}
+.story-viewer .story-video-wrap{margin-top:14px}
+@media(max-width:560px){.story-chooser{grid-template-columns:1fr;gap:10px;margin-top:18px}.story-option{min-height:150px;padding:17px}.story-option h3{font-size:19px}}
+
 body.story-open{overflow:hidden}
 @media(max-width:520px){.story-dialog{padding:15px;border-radius:17px}.story-header{gap:8px}.story-close{padding:8px 10px}.story-copy{font-size:13px}}
 @media(prefers-reduced-motion:reduce){.story-overlay,.story-dialog{transition:none}}
@@ -41,15 +54,30 @@ body.story-open{overflow:hidden}
   <div class="story-backdrop" data-story-close></div>
   <section class="story-dialog" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
     <header class="story-header">
-      <div><div class="story-kicker">A Hand Cricket Story</div><h2 id="storyTitle">The Last Over</h2><p>A schoolyard game. A lifelong rivalry. One friendship that never fades.</p></div>
+      <div><div class="story-kicker">Two School Memories</div><h2 id="storyTitle">Choose a story</h2><p>Pick either story to open its animated memory.</p></div>
       <button type="button" class="story-close" id="storyClose" aria-label="Close story">✕</button>
     </header>
-    <div class="story-video-wrap">
-      <img class="story-video" id="storyGif" data-src="/assets/hand-cricket-story.gif" alt="The Last Over — animated Hand Cricket story" decoding="async">
+    <div class="story-chooser" id="storyChooser">
+      <button class="story-option" type="button" data-story-select="last-over">
+        <span class="story-option-number">Story 01</span>
+        <h3>The Last Over</h3>
+        <p>A schoolyard hand-cricket game, big moments, close rivalry and a friendship that lasts.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
+      <button class="story-option" type="button" data-story-select="chemistry-lab">
+        <span class="story-option-number">Story 02</span>
+        <h3>Chemistry Lab Memories</h3>
+        <p>A second animated trip back to school and the memories made in the chemistry lab.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
     </div>
-    <div class="story-copy">
-      On a quiet school afternoon, two friends had no bat, no ball and no playground. So they made a game with just their hands. A quick challenge turned into lunch-break battles, impossible sixes, dramatic wickets and a rivalry their whole class loved. Years later, the school days may be behind them, but whenever they meet, one question returns: “One more over?”
-      <div class="story-ending">Every legend starts with one hand, six numbers, and a friend.</div>
+    <div class="story-viewer" id="storyViewer" hidden>
+      <button class="story-back" type="button" id="storyBack">← All stories</button>
+      <div class="story-video-wrap">
+        <img class="story-video" id="storyGif" alt="Selected animated school memory" decoding="async">
+      </div>
+      <div class="story-copy" id="storyCopy"></div>
+      <div class="story-ending" id="storyEnding"></div>
     </div>
   </section>
 </div>
@@ -59,14 +87,52 @@ const db=createClient('https://kjoqtwdzlpwqnafetbfj.supabase.co','sb_publishable
 const app=document.getElementById('app'),toastEl=document.getElementById('toast');let current=null,poller=null,toastTimer,lastSeenEventId=null,eventBaselineInitialized=false;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const notify=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)};
+const storyData={
+  'last-over':{
+    src:'/assets/hand-cricket-story.gif',
+    alt:'The Last Over — animated Hand Cricket story',
+    title:'The Last Over',
+    description:'A schoolyard game. A lifelong rivalry. One friendship that never fades.',
+    copy:'On a quiet school afternoon, two friends had no bat, no ball and no playground. So they made a game with just their hands. A quick challenge turned into lunch-break battles, impossible sixes, dramatic wickets and a rivalry their whole class loved. Years later, the school days may be behind them, but whenever they meet, one question returns: “One more over?”',
+    ending:'Every legend starts with one hand, six numbers, and a friend.'
+  },
+  'chemistry-lab':{
+    src:'/assets/hand-cricket-chemistry-lab-memories.gif',
+    alt:'Chemistry Lab Memories — animated school memory',
+    title:'Chemistry Lab Memories',
+    description:'A second animated trip back to school.',
+    copy:'A second chapter of school memories, bringing the chemistry lab days back to life — the experiments, the classroom moments and the friends who made those days special.',
+    ending:'Some school memories stay with us long after the bell rings.'
+  }
+};
+function showStoryChooser(){
+  const gif=document.getElementById('storyGif');
+  if(gif)gif.removeAttribute('src');
+  document.getElementById('storyChooser').hidden=false;
+  document.getElementById('storyViewer').hidden=true;
+  document.getElementById('storyTitle').textContent='Choose a story';
+  document.querySelector('.story-header p').textContent='Pick either story to open its animated memory.';
+}
+function selectStory(key){
+  const story=storyData[key];
+  if(!story)return;
+  document.getElementById('storyChooser').hidden=true;
+  document.getElementById('storyViewer').hidden=false;
+  document.getElementById('storyTitle').textContent=story.title;
+  document.querySelector('.story-header p').textContent=story.description;
+  document.getElementById('storyCopy').textContent=story.copy;
+  document.getElementById('storyEnding').textContent=story.ending;
+  const gif=document.getElementById('storyGif');
+  gif.alt=story.alt;
+  gif.src=story.src;
+}
 function openStory(){
   const overlay=document.getElementById('storyOverlay');
   if(!overlay)return;
   overlay.classList.add('open');
   overlay.setAttribute('aria-hidden','false');
   document.body.classList.add('story-open');
-  const gif=document.getElementById('storyGif');
-  if(gif&&!gif.getAttribute('src'))gif.src=gif.dataset.src;
+  showStoryChooser();
   document.getElementById('storyClose')?.focus();
 }
 function closeStory(){
@@ -77,9 +143,14 @@ function closeStory(){
   document.body.classList.remove('story-open');
   const gif=document.getElementById('storyGif');
   if(gif)gif.removeAttribute('src');
+  document.getElementById('storyChooser').hidden=false;
+  document.getElementById('storyViewer').hidden=true;
   document.getElementById('storyOpen')?.focus();
 }
+document.getElementById('storyOpen')?.addEventListener('click',openStory);
 document.getElementById('storyClose')?.addEventListener('click',closeStory);
+document.getElementById('storyBack')?.addEventListener('click',showStoryChooser);
+document.querySelectorAll('[data-story-select]').forEach(button=>button.addEventListener('click',()=>selectStory(button.dataset.storySelect)));
 document.querySelector('[data-story-close]')?.addEventListener('click',closeStory);
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('storyOverlay')?.classList.contains('open'))closeStory()});
 
