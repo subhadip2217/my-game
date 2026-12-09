@@ -30,7 +30,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .story-video-badge{position:absolute;left:12px;bottom:12px;background:#061e22d9;border:1px solid #5f9f85;border-radius:12px;color:#dffff2;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:1px}
 .story-copy{max-width:720px;margin:16px auto 0;text-align:center;color:#c4dcd4;font-size:14px;line-height:1.7}
 .story-ending{margin-top:10px;color:#ffdf92;font:700 16px Outfit}
-.story-chooser{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:760px;margin:26px auto 0}
+.story-chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;margin:26px auto 0}
 .story-option{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;width:100%;padding:20px;text-align:left;color:var(--text);border:1px solid #36766a;border-radius:18px;background:linear-gradient(145deg,#143f40,#09252b);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
 .story-option:hover,.story-option:focus-visible{transform:translateY(-3px);border-color:var(--mint);background:linear-gradient(145deg,#18534b,#0b3035);outline:none}
 .story-option-number{font:800 11px Outfit;letter-spacing:1.8px;color:var(--mint);text-transform:uppercase}
@@ -41,6 +41,7 @@ button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.
 .story-back{border:1px solid #355c61;background:#09252b;color:#dffff2;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}
 .story-back:hover{background:#17434a;border-color:var(--mint)}
 .story-viewer .story-video-wrap{margin-top:14px}
+@media(max-width:760px){.story-chooser{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.story-chooser{grid-template-columns:1fr;gap:10px;margin-top:18px}.story-option{min-height:150px;padding:17px}.story-option h3{font-size:19px}}
 
 body.story-open{overflow:hidden}
@@ -80,7 +81,7 @@ body.story-open{overflow:hidden}
   <div class="story-backdrop" data-story-close></div>
   <section class="story-dialog" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
     <header class="story-header">
-      <div><div class="story-kicker">Two School Memories</div><h2 id="storyTitle">Choose a story</h2><p>Pick either story to open its animated memory.</p></div>
+      <div><div class="story-kicker">Three Animated Memories</div><h2 id="storyTitle">Choose a story</h2><p>Choose a story to open its animated memory.</p></div>
       <button type="button" class="story-close" id="storyClose" aria-label="Close story">✕</button>
     </header>
     <div class="story-chooser" id="storyChooser">
@@ -94,6 +95,12 @@ body.story-open{overflow:hidden}
         <span class="story-option-number">Story 02</span>
         <h3>Chemistry Lab Memories</h3>
         <p>A second animated trip back to school and the memories made in the chemistry lab.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
+      <button class="story-option" type="button" data-story-select="toss-to-victory">
+        <span class="story-option-number">Story 03</span>
+        <h3>Toss to Victory</h3>
+        <p>From the coin toss to big shots, dramatic wickets and the final win.</p>
         <span class="story-option-action">Open story&nbsp; →</span>
       </button>
     </div>
@@ -129,6 +136,14 @@ const storyData={
     description:'A second animated trip back to school.',
     copy:'A second chapter of school memories, bringing the chemistry lab days back to life — the experiments, the classroom moments and the friends who made those days special.',
     ending:'Some school memories stay with us long after the bell rings.'
+  },
+  'toss-to-victory':{
+    src:'/assets/hand-cricket-toss-to-victory.gif',
+    alt:'Toss to Victory — animated Hand Cricket match story',
+    title:'Toss to Victory',
+    description:'A coin toss, big shots and one final winner.',
+    copy:'Two players step in, the coin spins, and the toss decides who gets to choose bat or bowl. Every pick brings a new twist — boundaries, wickets and a tense finish. From the first toss to the final cheer, this is the journey from toss to victory.',
+    ending:'Win the toss. Play your shots. Own the victory.'
   }
 };
 function showStoryChooser(){
@@ -137,7 +152,7 @@ function showStoryChooser(){
   document.getElementById('storyChooser').hidden=false;
   document.getElementById('storyViewer').hidden=true;
   document.getElementById('storyTitle').textContent='Choose a story';
-  document.querySelector('.story-header p').textContent='Pick either story to open its animated memory.';
+  document.querySelector('.story-header p').textContent='Choose a story to open its animated memory.';
 }
 function selectStory(key){
   const story=storyData[key];
