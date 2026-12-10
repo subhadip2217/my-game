@@ -35,23 +35,28 @@ Remember choosing numbers with your fingers during a school break? This is that 
 - **Choose the wicket limit** (1, 2, 3, 5 or 10 wickets per player) along with overs before creating a room.
 - **Score runs** when the numbers do not match. A matching number costs the batter a wicket; the innings ends only at the selected wicket or overs limit.
 - **Chase the target** and win the match. Then play a rematch in the same room!
-- **Leave when you are done** — once both players leave, the invite room and its temporary chat are automatically deleted.
+- **Persistent invite links** — leaving the room does not invalidate the link or delete the room and match state. Temporary chat is cleared when both players leave.
 
-## 🎬 Two little stories
+## 🎬 Three little stories
 
-The story button on the game opens two animated school memories. Pick either one and let it play.
+The story button on the game opens three animated memories. Pick one and let it play.
 
 <table>
   <tr>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <strong>01 · The Last Over</strong><br>
       <sub>A schoolyard rivalry, a close game, and a friendship that lasts.</sub><br><br>
-      <img src="hand-cricket/assets/hand-cricket-story.gif" alt="The Last Over animated story" width="340">
+      <img src="hand-cricket/assets/hand-cricket-story.gif" alt="The Last Over animated story" width="250">
     </td>
-    <td align="center" width="50%">
+    <td align="center" width="33%">
       <strong>02 · Chemistry Lab Memories</strong><br>
       <sub>A second animated trip back to school and the moments worth remembering.</sub><br><br>
-      <img src="hand-cricket/assets/hand-cricket-chemistry-lab-memories.gif" alt="Chemistry Lab Memories animated story" width="340">
+      <img src="hand-cricket/assets/hand-cricket-chemistry-lab-memories.gif" alt="Chemistry Lab Memories animated story" width="250">
+    </td>
+    <td align="center" width="33%">
+      <strong>03 · Toss to Victory</strong><br>
+      <sub>From the coin toss to the final win.</sub><br><br>
+      <img src="hand-cricket/assets/hand-cricket-toss-to-victory.gif" alt="Toss to Victory animated story" width="250">
     </td>
   </tr>
 </table>
@@ -69,7 +74,7 @@ The story button on the game opens two animated school memories. Pick either one
 | 🎯 Wicket settings | Choose 1, 2, 3, 5, or 10 wickets per player |
 | 📊 Live match view | Follow the score, target, and ball-by-ball history |
 | 👀 Spectators | Let others watch the match |
-| 💬 Room chat | Talk while the match is happening; messages are temporary and deleted with the room |
+| 💬 Room chat | Talk while the match is happening; messages are cleared when both players leave |
 | 🔁 Rematches | Play again in the same room without losing the room or players |
 | 🥇 Leaderboard | Keep track of completed-match wins |
 | 🎉 Match effects | Match setup intro, wicket-by-wicket / last-wicket alerts, innings-change animation, and celebrations for fours and sixes |
@@ -113,6 +118,8 @@ The SQL migrations are in [`hand-cricket/supabase/migrations/`](hand-cricket/sup
 4. `20261208160000_hand_cricket_presence_and_wicket_status.sql`
 5. `20261209061028_hand_cricket_wicket_limit.sql`
 6. `20261209101500_hand_cricket_ephemeral_rooms.sql`
+7. `20261210063637_restore_persistent_room_links.sql`
+8. `20261210063739_keep_room_chat_temporary.sql`
 
 They have already been applied to the Supabase project used by the live game. For a separate Supabase project, review and apply the migrations in order, then update the frontend's project URL and publishable key in `hand-cricket/index.html`.
 
@@ -140,7 +147,8 @@ my-game/
     ├── README.md
     ├── assets/
     │   ├── hand-cricket-story.gif
-    │   └── hand-cricket-chemistry-lab-memories.gif
+    │   ├── hand-cricket-chemistry-lab-memories.gif
+    │   └── hand-cricket-toss-to-victory.gif
     └── supabase/
         └── migrations/
             ├── 20261208085346_hand_cricket_multiplayer.sql
@@ -148,7 +156,9 @@ my-game/
             ├── 20261208140000_hand_cricket_toss_and_animations.sql
             ├── 20261208160000_hand_cricket_presence_and_wicket_status.sql
             ├── 20261209061028_hand_cricket_wicket_limit.sql
-            └── 20261209101500_hand_cricket_ephemeral_rooms.sql
+            ├── 20261209101500_hand_cricket_ephemeral_rooms.sql
+            ├── 20261210063637_restore_persistent_room_links.sql
+            └── 20261210063739_keep_room_chat_temporary.sql
 ```
 
 ---
