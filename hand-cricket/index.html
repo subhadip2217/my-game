@@ -117,7 +117,7 @@ body.story-open{overflow:hidden}
 <script type="module">
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
 const SUPABASE_URL='https://kjoqtwdzlpwqnafetbfj.supabase.co';const SUPABASE_KEY='sb_publishable_rmS8JkwJWnKwtrpwYLIAEg_K4dRcO3b';const db=createClient(SUPABASE_URL,SUPABASE_KEY);
-const app=document.getElementById('app'),toastEl=document.getElementById('toast');let current=null,poller=null,toastTimer,lastSeenEventId=null,eventBaselineInitialized=false,lastRenderedInnings=null;
+const app=document.getElementById('app'),toastEl=document.getElementById('toast');let current=null,solo=null,poller=null,toastTimer,lastSeenEventId=null,eventBaselineInitialized=false,lastRenderedInnings=null;
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const notify=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)};
 const storyData={
@@ -200,7 +200,7 @@ function save(s){if(!current||current.code!==s.code){lastSeenEventId=null;eventB
 function stop(){if(poller)clearInterval(poller);poller=null}
 function notifyServerOfLeave(){if(!current)return;const payload=JSON.stringify({p_code:current.code,p_token:current.token});fetch(SUPABASE_URL+'/rest/v1/rpc/hc_leave_room',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:payload,keepalive:true}).catch(()=>{})}
 window.addEventListener('pagehide',notifyServerOfLeave);
-function home(prefill=''){stop();current=null;app.innerHTML=
+function home(prefill=''){stop();current=null;solo=null;app.innerHTML=
 '<section class="hero"><div class="hero-copy"><div class="eyebrow">Your ground. Your rules.</div><h1>One hand.<br><span>Six numbers.</span><br>All the fun.</h1><p>Create a private room and challenge a friend. A fair toss decides who gets to choose bat or bowl. Follow every ball, chat during the match, or watch as a spectator.</p></div><div class="art"><div class="pitch"><button type="button" class="ball story-open" id="storyOpen" aria-label="Open the Hand Cricket story" title="Open story"><svg class="story-mark" viewBox="0 0 24 24" role="img" aria-label="Story"><path d="M12 7.1C9.8 5.7 7.1 5.2 3.8 5.4v12.1c3.2-.2 5.9.3 8.2 1.8 2.3-1.5 5-2 8.2-1.8V5.4c-3.3-.2-6 .3-8.2 1.7Z"/><path d="M12 7.1v12.2"/><path class="page-line" d="M6.4 8.5c1.5 0 2.8.2 4 .8M6.4 11.2c1.5 0 2.8.2 4 .8M17.6 8.5c-1.5 0-2.8.2-4 .8M17.6 11.2c-1.5 0-2.8.2-4 .8"/></svg></button></div><div class="art-tag tag1">1–6 classic rules</div><div class="art-tag tag2">Play with friends</div></div></section>'+
 '<section class="grid"><div class="panel"><h2>Create a room</h2><p class="sub">Share your invite link or room code. Once both players join, the toss winner chooses to bat or bowl.</p><form id="create"><div class="field"><label>Your display name</label><input id="createName" class="control" maxlength="24" placeholder="e.g. Subhadip" required></div><div class="setup-grid"><div class="field"><label>Overs per innings</label><select id="overs" class="control"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="3">3 overs</option><option value="5">5 overs</option><option value="10">10 overs</option><option value="20">20 overs</option></select></div><div class="field"><label>Wickets per player</label><select id="wicketsPerPlayer" class="control"><option value="1" selected>1 wicket</option><option value="2">2 wickets</option><option value="3">3 wickets</option><option value="5">5 wickets</option><option value="10">10 wickets</option></select></div><div class="field create-submit"><label>&nbsp;</label><button class="btn primary wide" type="submit">Create room</button></div></div><p class="setup-note">Each player gets the selected number of wickets in their batting innings. Overs can still end an innings earlier.</p></form>'+
 '<div class="split">or join a friend</div><form id="join"><div class="field"><label>Room code</label><input id="roomCode" class="control" maxlength="12" placeholder="12-character code" value="'+esc(prefill)+'" required></div><div class="field"><label>Your display name</label><input id="joinName" class="control" maxlength="24" placeholder="Your name" required></div><div class="row"><div class="field"><label>Join as</label><select id="joinRole" class="control"><option value="player">Player</option><option value="spectator">Spectator</option></select></div><div class="field"><label>&nbsp;</label><button class="btn secondary wide" type="submit">Join room</button></div></div></form></div>'+
@@ -215,6 +215,11 @@ const joinHeading=document.createElement('h2');joinHeading.textContent=prefill?'
 const joinIntro=document.createElement('p');joinIntro.className='sub';joinIntro.textContent=prefill?'You have been invited to this match. Enter your name to join the room.':'Have an invite link or room code? Join your friend’s match here.';
 joinPanel.append(joinHeading,joinIntro,joinForm);
 sourcePanel.replaceWith(joinPanel,createPanel);
+if(!prefill){
+  const soloPanel=document.createElement('div');soloPanel.className='panel';soloPanel.style.gridColumn='1 / -1';
+  soloPanel.innerHTML='<div class="eyebrow">Play anytime</div><h2>Play vs Computer</h2><p class="sub">No invite, no waiting. Start a solo match against the computer using the same 1–6 hand-cricket rules.</p><form id="soloSetup"><div class="field"><label>Your display name</label><input id="soloName" class="control" maxlength="24" placeholder="Your name" value="You"></div><div class="setup-grid"><div class="field"><label>Overs per innings</label><select id="soloOvers" class="control"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="3">3 overs</option><option value="5">5 overs</option><option value="10">10 overs</option><option value="20">20 overs</option></select></div><div class="field"><label>Wickets per innings</label><select id="soloWickets" class="control"><option value="1" selected>1 wicket</option><option value="2">2 wickets</option><option value="3">3 wickets</option><option value="5">5 wickets</option><option value="10">10 wickets</option></select></div><div class="field create-submit"><label>&nbsp;</label><button class="btn primary wide" type="submit">🏏 Start solo match</button></div></div></form>';
+  createPanel.insertAdjacentElement('afterend',soloPanel);
+}
 if(prefill){
   app.querySelector('.hero')?.remove();
   grid.lastElementChild?.remove();
@@ -224,7 +229,7 @@ if(prefill){
   joinForm.append(note);
   grid.style.gridTemplateColumns='1fr';joinPanel.style.gridColumn='1 / -1';joinPanel.style.width='100%';joinPanel.style.maxWidth='520px';joinPanel.style.margin='0 auto';
 }
-document.getElementById('create')?.addEventListener('submit',createRoom);joinForm.addEventListener('submit',joinRoom);document.getElementById('storyOpen')?.addEventListener('click',openStory)}
+document.getElementById('create')?.addEventListener('submit',createRoom);joinForm.addEventListener('submit',joinRoom);document.getElementById('soloSetup')?.addEventListener('submit',startSolo);document.getElementById('storyOpen')?.addEventListener('click',openStory)}
 async function loadLeaders(){const el=document.getElementById('leaders');if(!el)return;try{const rows=await rpc('hc_get_leaderboard',{});el.innerHTML=rows.length?rows.map((r,i)=>'<div class="leader"><span class="rank">#'+(i+1)+'</span><span><b>'+esc(r.name)+'</b><div class="muted">'+r.games+' games · '+r.runs+' runs</div></span><span class="wins">'+r.wins+' W</span></div>').join(''):'<div class="empty">No matches yet. Be the first!</div>'}catch{el.innerHTML='<div class="empty">Leaderboard will appear after completed matches.</div>'}}
 async function createRoom(e){e.preventDefault();const b=e.submitter;b.disabled=true;try{const d=await rpc('hc_create_room',{p_name:document.getElementById('createName').value.trim(),p_overs:Number(document.getElementById('overs').value),p_wickets_per_player:Number(document.getElementById('wicketsPerPlayer').value)});save({code:d.code,token:d.token,role:'player',seat:1});await enter()}catch(err){notify(err.message)}finally{b.disabled=false}}
 async function joinRoom(e){e.preventDefault();const form=e.currentTarget,b=e.submitter||form.querySelector('button[type=submit]');if(b){b.disabled=true;b.textContent='Joining…'}try{const codeInput=document.getElementById('roomCode'),nameInput=document.getElementById('joinName'),roleInput=document.getElementById('joinRole');const code=(codeInput?.value||'').trim().toUpperCase(),name=(nameInput?.value||'').trim(),role=roleInput?.value||'player';if(!code||!name)throw Error('Enter the room code and your display name.');const d=await rpc('hc_join_room',{p_code:code,p_name:name,p_role:role});if(!d?.code||!d?.token)throw Error('The room did not return a valid join session. Please try again.');save({code:d.code,token:d.token,role:d.role,seat:d.seat});const room=await rpc('hc_get_room',{p_code:d.code,p_token:d.token});if(!room?.code)throw Error('You joined, but the room could not be loaded. Please refresh the page.');renderRoom(room);stop();poller=setInterval(refresh,1500)}catch(err){notify(err?.message||'Could not join the room. Please try again.')}finally{if(b){b.disabled=false;b.textContent='Join room'}}}
@@ -302,5 +307,122 @@ function celebrateEvent(e,d){
 }
 async function submit(n){document.querySelectorAll('[data-n]').forEach(b=>b.disabled=true);try{const r=await rpc('hc_submit_choice',{p_code:current.code,p_token:current.token,p_choice:n});notify(r.waiting?'Pick locked. Waiting for opponent…':'Ball resolved!');await refresh()}catch(e){notify(e.message);await refresh()}}
 async function sendChat(e){e.preventDefault();const input=document.getElementById('chatInput'),message=input.value.trim();if(!message)return;try{await rpc('hc_send_chat',{p_code:current.code,p_token:current.token,p_message:message});await refresh();const next=document.getElementById('chatInput');if(next)next.value='';document.getElementById('chatFeed').scrollTop=0}catch(e){notify(e.message)}}
+
+function startSolo(e){
+ e.preventDefault();
+ createSoloGame(
+  (document.getElementById('soloName')?.value||'You').trim()||'You',
+  Number(document.getElementById('soloOvers')?.value)||2,
+  Number(document.getElementById('soloWickets')?.value)||1
+ );
+}
+function createSoloGame(name,overs,wickets){
+ stop();current=null;
+ solo={playerName:name,computerName:'Computer',overs:Math.max(1,Math.min(20,overs)),wicketLimit:Math.max(1,Math.min(10,wickets)),innings:1,status:'toss',tossWinner:Math.random()<.5?'player':'computer',tossChoice:null,firstBattingSide:null,battingSide:null,score:0,firstScore:null,secondScore:null,target:null,balls:0,wicketsLost:0,events:[],eventSeq:0,resultText:''};
+ if(solo.tossWinner==='computer'){
+  solo.tossChoice=Math.random()<.5?'bat':'bowl';
+  solo.firstBattingSide=solo.tossChoice==='bat'?'computer':'player';
+  beginSoloMatch();
+  notify('Computer won the toss and chose to '+solo.tossChoice+' first.');
+ }else{
+  renderSolo();
+  notify('You won the toss! Choose to bat or bowl first.');
+ }
+}
+function beginSoloMatch(){
+ if(!solo)return;
+ solo.status='playing';solo.innings=1;solo.battingSide=solo.firstBattingSide;solo.score=0;solo.balls=0;solo.wicketsLost=0;solo.firstScore=null;solo.secondScore=null;solo.target=null;solo.events=[];solo.eventSeq=0;solo.resultText='';
+ renderSolo();
+}
+function chooseSoloToss(choice){
+ if(!solo||solo.status!=='toss')return;
+ solo.tossChoice=choice;solo.firstBattingSide=choice==='bat'?'player':'computer';beginSoloMatch();
+ notify(choice==='bat'?'You will bat first. Good luck!':'You will bowl first. Stop the computer!');
+}
+function soloRoomData(){
+ const firstSeat=solo.firstBattingSide==='player'?1:2,secondSeat=3-firstSeat,battingSeat=solo.innings===1?firstSeat:secondSeat;
+ return {status:solo.status,wickets_per_player:solo.wicketLimit,batting_seat:battingSeat,first_score:solo.firstScore,second_score:solo.secondScore??solo.score,score:solo.score,members:[{role:'player',seat:1,name:solo.playerName},{role:'player',seat:2,name:solo.computerName}],me:{role:'player',seat:1},result_text:solo.resultText};
+}
+function renderSolo(){
+ if(!solo)return;
+ const batting=solo.battingSide==='player'?solo.playerName:solo.computerName;
+ const wicketsRemaining=Math.max(0,solo.wicketLimit-solo.wicketsLost);
+ const eventHtml=solo.events.map(x=>'<div class="event"><span><strong>'+x.innings+'.'+x.ball_no+'</strong> · '+esc(x.batter_name)+' '+x.batter_choice+' vs '+esc(x.bowler_name)+' '+x.bowler_choice+'</span><b class="'+(x.wicket?'out':'')+'">'+(x.wicket?'OUT · '+x.wicket_no:'+'+x.runs)+'</b></div>').join('');
+ const tossHtml=solo.status==='toss'?'<div class="toss-box"><div class="eyebrow">Coin toss</div><b>🪙 You won the toss!</b><p>Choose how you want to start the match.</p><div class="toss-actions"><button class="btn primary" data-solo-toss="bat">🏏 Bat first</button><button class="btn secondary" data-solo-toss="bowl">🎯 Bowl first</button></div></div>':'';
+ const resultHtml=solo.status==='completed'?'<div class="result">'+esc(solo.resultText)+'</div><button id="soloRematch" class="btn primary wide" style="margin-top:12px">Play again</button>':'';
+ const ballPanel=solo.status==='playing'?'<div class="wicket-status"><span>Wickets used this innings</span><strong>'+solo.wicketsLost+' / '+solo.wicketLimit+' · '+wicketsRemaining+' left</strong></div><div class="sep"></div><div class="role">'+(solo.battingSide==='player'?'You are batting. Pick your number.':'You are bowling. Pick a number to challenge the computer.')+'</div><div class="numbers">'+[1,2,3,4,5,6].map(n=>'<button class="number" data-solo-n="'+n+'">'+n+'</button>').join('')+'</div>':'';
+ app.innerHTML='<section class="room"><div class="stack"><div class="panel"><div class="head"><div><div class="eyebrow">Solo match · vs computer</div><div class="code">🏏 '+esc(solo.playerName)+' vs Computer</div><div class="muted">'+solo.overs+' over(s) each · '+solo.wicketLimit+' wicket(s) each · '+solo.status.toUpperCase()+'</div></div><div class="actions"><button id="soloLeave" class="btn ghost small">Leave</button></div></div>'+
+ '<div class="players"><div class="player"><small>You</small><b>'+esc(solo.playerName)+'</b><div class="presence"><i class="presence-dot on"></i><span>Player</span></div></div><div class="player"><small>Opponent</small><b>🤖 Computer</b><div class="presence"><i class="presence-dot on"></i><span>Ready to play</span></div></div></div>'+
+ tossHtml+resultHtml+'</div><div class="panel score"><div class="scoretop"><span>'+(solo.status==='toss'?'Coin toss':solo.status==='completed'?'Final score':'Innings '+solo.innings+' · '+esc(batting)+' batting')+'</span><span>'+(solo.status==='playing'?Math.floor(solo.balls/6)+'.'+solo.balls%6+' / '+solo.overs+'.0':'')+'</span></div><div class="bigscore">'+(solo.status==='toss'?'—':solo.score)+'</div><div class="target">'+(solo.status==='playing'&&solo.innings===2?'Target '+solo.target:'runs')+'</div><div class="details">'+(solo.innings===2&&solo.firstScore!==null?'First innings: '+solo.firstScore+' runs':'Each innings ends at the selected wicket or overs limit.')+'</div>'+ballPanel+'</div>'+
+ '<div class="panel"><h2>Ball-by-ball</h2><p class="sub">Latest solo match events</p><div class="events">'+(eventHtml||'<div class="empty">The first ball is waiting for you.</div>')+'</div></div></div>'+
+ '<aside class="stack"><div class="panel"><h2>Rules</h2><p class="sub" style="margin:0">Both sides secretly choose a number from 1–6. Matching numbers mean the batter is out. Otherwise, the batter scores the number they chose. The innings changes when the wicket or overs limit is reached.</p></div><div class="panel"><h2>Computer opponent</h2><p class="sub" style="margin:0">The computer chooses a fresh number on every ball. Your picks are never sent to a room or stored online — this match runs locally in your browser.</p></div></aside></section>';
+ document.getElementById('soloLeave').onclick=leaveSolo;
+ document.getElementById('soloRematch')?.addEventListener('click',rematchSolo);
+ document.querySelectorAll('[data-solo-toss]').forEach(b=>b.addEventListener('click',()=>chooseSoloToss(b.dataset.soloToss)));
+ document.querySelectorAll('[data-solo-n]').forEach(b=>b.addEventListener('click',()=>soloPick(Number(b.dataset.soloN))));
+}
+function computerNumber(){return Math.floor(Math.random()*6)+1}
+function soloPick(n){
+ if(!solo||solo.status!=='playing'||n<1||n>6)return;
+ const playerBatting=solo.battingSide==='player';
+ const batterChoice=playerBatting?n:computerNumber();
+ const bowlerChoice=playerBatting?computerNumber():n;
+ const batterName=playerBatting?solo.playerName:solo.computerName;
+ const bowlerName=playerBatting?solo.computerName:solo.playerName;
+ const wicket=batterChoice===bowlerChoice;
+ const runs=wicket?0:batterChoice;
+ const event={id:++solo.eventSeq,innings:solo.innings,ball_no:solo.balls+1,batter_name:batterName,bowler_name:bowlerName,batter_choice:batterChoice,bowler_choice:bowlerChoice,runs:runs,wicket:wicket,wicket_no:wicket?solo.wicketsLost+1:0};
+ solo.events.unshift(event);
+ solo.score+=runs;solo.balls++;if(wicket)solo.wicketsLost++;
+ const inningsEnded=solo.wicketsLost>=solo.wicketLimit||solo.balls>=solo.overs*6||(solo.innings===2&&solo.score>solo.firstScore);
+ let inningsChanged=false;
+ if(inningsEnded){
+  if(solo.innings===1){
+   solo.firstScore=solo.score;solo.innings=2;solo.battingSide=solo.firstBattingSide==='player'?'computer':'player';solo.score=0;solo.balls=0;solo.wicketsLost=0;solo.target=solo.firstScore+1;inningsChanged=true;
+  }else{
+   solo.secondScore=solo.score;solo.status='completed';finishSoloResult();
+  }
+ }
+ renderSolo();
+ const d=soloRoomData(),kind=event.wicket||event.runs===4||event.runs===6;
+ if(inningsChanged){
+  const finalWicket=event.wicket&&event.wicket_no>=solo.wicketLimit;
+  if(kind&&!finalWicket)celebrateEvent(event,d);
+  const hasMoment=kind&&!finalWicket;
+  setTimeout(()=>showInningsChange(d,solo.playerName,solo.computerName),hasMoment?2150:250);
+ }else if(solo.status==='completed'){
+  if(kind)celebrateEvent(event,d);else showSoloResult();
+ }else if(kind){
+  celebrateEvent(event,d);
+ }
+}
+function finishSoloResult(){
+ const playerScore=solo.firstBattingSide==='player'?solo.firstScore:solo.secondScore;
+ const computerScore=solo.firstBattingSide==='computer'?solo.firstScore:solo.secondScore;
+ if(playerScore===computerScore){solo.resultText='Match tied! Both sides scored '+playerScore+' runs.';return}
+ const playerWon=playerScore>computerScore,winnerSide=playerWon?'player':'computer';
+ if(winnerSide===solo.firstBattingSide){
+  const margin=Math.abs(playerScore-computerScore);
+  solo.resultText=(playerWon?'You':'Computer')+' won by '+margin+' run(s)!';
+ }else{
+  const remaining=Math.max(0,solo.wicketLimit-solo.wicketsLost);
+  solo.resultText=(playerWon?'You':'Computer')+' won by '+remaining+' wicket(s)!';
+ }
+}
+function showSoloResult(){
+ if(!solo)return;
+ const playerScore=solo.firstBattingSide==='player'?solo.firstScore:solo.secondScore;
+ const computerScore=solo.firstBattingSide==='computer'?solo.firstScore:solo.secondScore;
+ const title=playerScore===computerScore?'MATCH TIED!':playerScore>computerScore?'YOU WON!':'YOU LOST!';
+ const cls=playerScore===computerScore?'innings':playerScore>computerScore?'winner':'loser';
+ const icon=playerScore===computerScore?'🤝':playerScore>computerScore?'🏆':'😔';
+ const fx=document.getElementById('momentFx');if(!fx)return;
+ fx.innerHTML='<div class="moment-backdrop"></div><div class="moment-card '+cls+'"><div class="moment-icon">'+icon+'</div><strong>'+title+'</strong><span>'+esc(solo.resultText)+'</span><div class="moment-detail">You '+playerScore+' · Computer '+computerScore+'</div></div><div class="moment-hint">Tap anywhere to dismiss</div>';
+ fx.classList.add('active');
+ const card=fx.querySelector('.moment-card');card.addEventListener('animationend',ev=>{if(ev.target!==card)return;fx.classList.remove('active');fx.innerHTML=''}, {once:true});
+}
+function leaveSolo(){solo=null;home();notify('Back to the main menu.')}
+function rematchSolo(){if(!solo)return;const name=solo.playerName,overs=solo.overs,wickets=solo.wicketLimit;createSoloGame(name,overs,wickets)}
+
 const code=new URLSearchParams(location.search).get('room');if(code){const saved=localStorage.getItem('hc-room-'+code.toUpperCase());if(saved){try{current=JSON.parse(saved);enter()}catch{home(code.toUpperCase())}}else home(code.toUpperCase())}else home();
 </script></body></html>
