@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b21"><meta name="description" content="Play classic Hand Cricket online with friends.">
+<title>Hand Cricket — Play with friends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#071b21;--line:#24505a;--text:#effbf7;--muted:#9ab6b4;--mint:#72f0c2;--gold:#ffd98a;--red:#ff8a85}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:"DM Sans",sans-serif;background:radial-gradient(ellipse at 12% 0%,#164b4b 0,transparent 38%),radial-gradient(ellipse at 95% 12%,#163d49 0,transparent 32%),var(--bg)}
+button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.42;cursor:not-allowed}.shell{width:min(1050px,calc(100% - 28px));margin:auto;padding:24px 0 42px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}.brand{display:flex;align-items:center;gap:12px}.logo{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,#9bffda,#35bc9b);color:#06251f;font-weight:900}.brand b{font:700 19px Outfit}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.online{color:var(--mint);border:1px solid #35645e;border-radius:50px;padding:8px 12px;font-size:12px}
+.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:18px}.hero-copy,.art,.panel{border:1px solid var(--line);background:linear-gradient(145deg,#103238ed,#0b252bed);border-radius:22px}.hero-copy{padding:32px}.eyebrow{font-size:11px;color:var(--mint);font-weight:800;letter-spacing:2px;text-transform:uppercase}.hero h1{font:800 clamp(38px,6vw,64px)/.98 Outfit;letter-spacing:-2px;margin:15px 0}.hero h1 span{color:var(--mint)}.hero p,.sub{color:var(--muted);font-size:14px;line-height:1.65}.art{min-height:240px;display:grid;place-items:center;position:relative;overflow:hidden;background:radial-gradient(circle at center,#1a6557,#0c3036 65%,#0b252b)}.pitch{width:180px;height:180px;border-radius:50%;border:1px solid #79eac35a;background:repeating-radial-gradient(circle,#1c604f 0 16px,#1a5549 17px 33px);display:grid;place-items:center}.ball{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#ff887e,#c5413e);border:3px solid #ffd1c4;box-shadow:0 9px 28px #0008;display:grid;place-items:center;position:relative;animation:storyBallPulse 1.9s ease-in-out infinite}.story-mark{width:30px;height:30px;display:block;fill:none;stroke:#fff9e9;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #8b2424aa);transform-origin:center;animation:storyBookFloat 1.55s ease-in-out infinite;will-change:transform}.story-mark .page-line{stroke:#ffe5ce;stroke-width:1.4;opacity:.9}.ball:after{content:"";position:absolute;inset:-9px;border:2px solid #ffd1c477;border-radius:50%;animation:storyBallHalo 1.9s ease-out infinite;pointer-events:none}.pitch{animation:storyPitchGlow 2.5s ease-in-out infinite}@keyframes storyBookFloat{0%,100%{transform:translateY(2px) rotate(-13deg) scale(.82)}35%{transform:translateY(-5px) rotate(11deg) scale(1.24)}65%{transform:translateY(1px) rotate(-7deg) scale(1.08)}}@keyframes storyBallPulse{0%,100%{box-shadow:0 9px 28px #0008,0 0 0 0 #ffaaa044;transform:scale(.96)}50%{box-shadow:0 10px 32px #0009,0 0 0 7px #ffaaa030;transform:scale(1.07)}}@keyframes storyBallHalo{0%{opacity:.75;transform:scale(.78)}80%,100%{opacity:0;transform:scale(1.62)}}@keyframes storyPitchGlow{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}.art-tag{position:absolute;padding:8px 11px;background:#082329;border:1px solid #36766a;border-radius:10px;color:#cffff0;font-size:11px;font-weight:700}.tag1{top:19px;left:16px}.tag2{right:16px;bottom:19px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.panel{padding:22px}.panel h2{font:700 21px Outfit;margin:0 0 6px}.sub{margin:0 0 16px;font-size:13px}.field{display:grid;gap:7px;margin:13px 0}.field label{font-size:12px;color:#b4d0ca;font-weight:700}.control{width:100%;border:1px solid #2b5960;border-radius:11px;background:#061d23;color:var(--text);padding:12px;outline:none}.control:focus{border-color:var(--mint)}.control::placeholder{color:#658582}.row{display:grid;grid-template-columns:1fr 120px;gap:10px}.btn{border:0;border-radius:11px;padding:12px 14px;font-weight:800}.primary{color:#06251f;background:linear-gradient(135deg,#9bffda,#48d7aa)}.secondary{color:#d9fff1;background:#17434a;border:1px solid #34716d}.ghost{color:#bed8d2;background:transparent;border:1px solid #31575c}.wide{width:100%;margin-top:5px}.split{display:flex;align-items:center;gap:10px;color:#759894;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;margin:15px 0}.split:before,.split:after{content:"";height:1px;background:#2a5055;flex:1}
+.leaders{margin-top:10px}.leader{display:grid;grid-template-columns:30px 1fr auto;gap:10px;padding:11px 0;border-bottom:1px solid #20454b;font-size:13px}.rank{color:var(--gold);font-weight:800}.wins{color:var(--mint);font-weight:800}.muted{color:var(--muted);font-size:11px}.room{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,.8fr);gap:16px;align-items:start}.stack{display:grid;gap:16px}.head{display:flex;justify-content:space-between;gap:12px;align-items:start}.code{font:800 22px Outfit;letter-spacing:2px;color:var(--mint)}.actions{display:flex;gap:7px}.small{padding:9px 11px;font-size:11px}.players{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:17px}.player{padding:12px;border:1px solid #2a555b;background:#08232a;border-radius:13px}.player small{color:var(--muted);font-size:10px;text-transform:uppercase}.player b{display:block;margin-top:7px}.presence{display:flex;align-items:center;gap:6px;margin-top:8px;color:var(--muted);font-size:10px}.presence-dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:#657a78;box-shadow:0 0 0 3px #657a7822}.presence-dot.on{background:#62e6a7;box-shadow:0 0 0 3px #62e6a722}.presence-dot.off{background:#ff7777;box-shadow:0 0 0 3px #ff777722}.watchers{color:var(--muted);font-size:11px;margin-top:11px}.score{background:linear-gradient(135deg,#174b43,#103239);border-color:#367767}.scoretop{display:flex;justify-content:space-between;gap:10px;color:#c3f7e5;font-size:11px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.bigscore{font:800 clamp(48px,8vw,70px)/1 Outfit;letter-spacing:-3px;margin:13px 0 4px}.target{font-size:13px;color:#c0e8d8}.details{font-size:12px;color:#b3d6ca}.sep{height:1px;background:#ffffff1b;margin:17px 0}.role{font-size:13px;color:#d3f7e8;font-weight:700}.numbers{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:13px}.number{aspect-ratio:1;border-radius:12px;border:1px solid #3d7770;background:#0b3437;color:#eafff4;font:800 22px Outfit}.number:hover:not(:disabled){background:#1c6756;border-color:var(--mint)}.wait{color:var(--gold);font-size:12px;margin-top:12px}.events{display:grid;gap:7px}.event{display:flex;justify-content:space-between;gap:8px;padding:10px;border-radius:10px;background:#08232a;border:1px solid #1e444b;font-size:11px}.event strong{color:var(--mint)}.out{color:var(--red)}.chatfeed{height:235px;overflow:auto;display:flex;flex-direction:column-reverse;gap:9px;padding:8px 1px}.chatitem{font-size:12px;line-height:1.45;overflow-wrap:anywhere}.chatitem b{color:var(--mint);margin-right:6px}.chatform{display:flex;gap:7px}.chatform input{min-width:0;flex:1}.result{padding:14px;border:1px solid #8a7446;background:#3c3423;border-radius:13px;color:#ffdf9c;font-weight:800;margin-top:14px}.empty{font-size:12px;color:var(--muted);padding:12px 0}.footer{text-align:center;color:#63817d;font-size:11px;margin-top:28px}.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:11px 16px;border:1px solid #477e73;background:#10363b;color:#edfff7;border-radius:11px;font-size:12px;z-index:5;transition:.2s;max-width:calc(100% - 24px)}.toast.show{transform:translate(-50%,0);opacity:1}
+.toss-box{margin-top:16px;padding:16px;border:1px solid #8a7446;border-radius:15px;background:linear-gradient(135deg,#3a3222,#202c27)}.toss-box b{display:block;margin:7px 0;color:#ffe4a9;font:700 21px Outfit}.toss-box p{margin:6px 0 12px;color:#c6d8c9;font-size:12px}.toss-actions{display:flex;gap:9px}.toss-actions button{flex:1}.moment-fx{position:fixed;inset:0;z-index:30;display:none;place-items:center;pointer-events:auto;cursor:pointer;touch-action:manipulation}.moment-fx.active{display:grid}.moment-hint{position:absolute;bottom:18px;padding:7px 12px;border:1px solid #46776e;border-radius:30px;background:#071b21d9;color:#c9e9dc;font-size:11px;letter-spacing:.3px}.moment-backdrop{position:absolute;inset:0;background:radial-gradient(circle at center,#123c3a88,transparent 68%);animation:fxFade 2s ease-out both}.moment-card{position:relative;display:grid;justify-items:center;gap:5px;min-width:210px;padding:24px 34px;border:1px solid #7de5c2;border-radius:24px;background:linear-gradient(145deg,#103e3bfa,#09252df5);box-shadow:0 18px 70px #0009;animation:momentPop 2s cubic-bezier(.18,.85,.25,1) both}.moment-card strong{font:800 clamp(38px,9vw,60px)/1 Outfit;letter-spacing:1px;color:#9bffda;text-shadow:0 5px 24px #6fffc766}.moment-card span{font-size:12px;color:#d0e9de}.moment-icon{font-size:45px;line-height:1.1}.moment-card.four{border-color:#61d6f4}.moment-card.four strong{color:#7ce7ff;text-shadow:0 5px 24px #61d6f488}.moment-card.six{border-color:#ffd46e;background:linear-gradient(145deg,#51401cfa,#1d2d2bf5)}.moment-card.six strong{color:#ffe18b;text-shadow:0 5px 24px #ffd46e99}.moment-card.out{border-color:#ff8a85;background:linear-gradient(145deg,#522629fa,#271e2bf5)}.moment-card.out strong{color:#ff9890;text-shadow:0 5px 24px #ff5b5b99}.moment-card.winner{border-color:#ffd46e;background:linear-gradient(145deg,#51401cfa,#1d2d2bf5)}.moment-card.winner strong{color:#ffe18b;text-shadow:0 5px 24px #ffd46e99}.moment-card.loser{border-color:#ff8a85;background:linear-gradient(145deg,#522629fa,#271e2bf5)}.moment-card.loser strong{color:#ff9890;text-shadow:0 5px 24px #ff5b5b99}.spark{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#ffe18b;box-shadow:0 0 14px #ffe18b;animation:sparkBurst .9s ease-out both}.spark:nth-child(3n){background:#8ffff0;box-shadow:0 0 14px #8ffff0}.spark:nth-child(3n + 1){background:#ff9b91;box-shadow:0 0 14px #ff9b91}@keyframes momentPop{0%{opacity:0;transform:scale(.72) rotate(-5deg)}10%{opacity:1;transform:scale(1.06) rotate(1deg)}16%{transform:scale(1)}84%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(.98) translateY(-12px)}}@keyframes sparkBurst{0%{opacity:0;transform:rotate(var(--a)) translateY(0) scale(.2)}18%{opacity:1}100%{opacity:0;transform:rotate(var(--a)) translateY(-125px) scale(1)}}@keyframes fxFade{0%{opacity:0}10%{opacity:1}86%{opacity:1}100%{opacity:0}}@keyframes outShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-4px)}80%{transform:translateX(4px)}}.room.out-shake{animation:outShake .55s ease-in-out}@keyframes momentFadeReduced{0%{opacity:0;transform:scale(.98)}10%{opacity:1;transform:scale(1)}86%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1)}}@media(prefers-reduced-motion:reduce){.moment-card{animation:momentFadeReduced 2s ease both!important}.moment-backdrop{animation:fxFade 2s ease-out both!important}.spark{display:none!important}.room.out-shake{animation:none!important}}
+.ball.story-open{padding:0;appearance:none;color:inherit;cursor:pointer;z-index:1;position:relative;border:3px solid #fff0d8;box-shadow:0 0 0 5px #ff5a50aa,0 0 25px 8px #ff554f99;animation:storyBallPulse 1.9s ease-in-out infinite,storyButtonGlow 2.2s ease-in-out infinite;isolation:isolate}
+.ball.story-open::before{content:"📖 STORY";position:absolute;left:50%;top:-25px;transform:translateX(-50%);white-space:nowrap;padding:5px 10px;border:1px solid #ffd0c4;border-radius:999px;background:linear-gradient(135deg,#fff0e9,#ffb5a8);color:#7d1718;font:900 10px/1 "DM Sans",sans-serif;letter-spacing:1.1px;box-shadow:0 4px 14px #0008;z-index:3;pointer-events:none}
+@keyframes storyButtonGlow{0%,100%{filter:drop-shadow(0 0 4px #ff554f)}50%{filter:drop-shadow(0 0 13px #ff554f)}}
+.ball.story-open:focus-visible{outline:3px solid #fff2ad;outline-offset:10px}
+.story-overlay{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:18px;background:#020e12ed;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .25s,visibility .25s}
+.story-overlay.open{opacity:1;visibility:visible;pointer-events:auto}
+.story-backdrop{position:absolute;inset:0}
+.story-dialog{position:relative;width:min(900px,100%);max-height:92vh;overflow:auto;border:1px solid #36766a;border-radius:22px;background:linear-gradient(145deg,#103238,#071d23);box-shadow:0 24px 100px #000b;padding:22px;transform:translateY(18px) scale(.985);transition:transform .25s}
+.story-overlay.open .story-dialog{transform:translateY(0) scale(1)}
+.story-header{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.story-kicker{color:var(--mint);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}
+.story-header h2{font:800 clamp(26px,4vw,38px)/1 Outfit;margin:6px 0}
+.story-header p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.story-close{border:1px solid #355c61;background:#09252b;color:#eafff4;border-radius:11px;padding:9px 12px;font-weight:800;flex-shrink:0}
+.story-close:hover{background:#17434a;border-color:#72f0c2}
+.story-video-wrap{max-width:min(560px,100%);max-height:70vh;margin:18px auto 0;position:relative;border:1px solid #36766a;border-radius:16px;overflow:hidden;background:#06171c}
+.story-video{display:block;width:100%;height:auto;max-height:68vh;object-fit:contain;background:#06171c}
+.story-video-badge{position:absolute;left:12px;bottom:12px;background:#061e22d9;border:1px solid #5f9f85;border-radius:12px;color:#dffff2;padding:7px 10px;font-size:10px;font-weight:800;letter-spacing:1px}
+.story-copy{max-width:720px;margin:16px auto 0;text-align:center;color:#c4dcd4;font-size:14px;line-height:1.7}
+.story-ending{margin-top:10px;color:#ffdf92;font:700 16px Outfit}
+.story-chooser{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;max-width:760px;margin:26px auto 0}
+.story-option{display:flex;flex-direction:column;align-items:flex-start;gap:10px;min-height:190px;width:100%;padding:20px;text-align:left;color:var(--text);border:1px solid #36766a;border-radius:18px;background:linear-gradient(145deg,#143f40,#09252b);cursor:pointer;transition:transform .18s,border-color .18s,background .18s}
+.story-option:hover,.story-option:focus-visible{transform:translateY(-3px);border-color:var(--mint);background:linear-gradient(145deg,#18534b,#0b3035);outline:none}
+.story-option-number{font:800 11px Outfit;letter-spacing:1.8px;color:var(--mint);text-transform:uppercase}
+.story-option h3{font:700 21px Outfit;margin:0;line-height:1.2}
+.story-option p{margin:0;color:#b7d4cb;font-size:13px;line-height:1.55}
+.story-option-action{margin-top:auto;color:#9bffda;font-size:12px;font-weight:800}
+.story-viewer[hidden],.story-chooser[hidden]{display:none!important}
+.story-back{border:1px solid #355c61;background:#09252b;color:#dffff2;border-radius:10px;padding:9px 12px;font-size:12px;font-weight:800;cursor:pointer}
+.story-back:hover{background:#17434a;border-color:var(--mint)}
+.story-viewer .story-video-wrap{margin-top:14px}
+@media(max-width:760px){.story-chooser{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.story-chooser{grid-template-columns:1fr;gap:10px;margin-top:18px}.story-option{min-height:150px;padding:17px}.story-option h3{font-size:19px}}
+
+body.story-open{overflow:hidden}
+@media(max-width:520px){.story-dialog{padding:15px;border-radius:17px}.story-header{gap:8px}.story-close{padding:8px 10px}.story-copy{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.story-overlay,.story-dialog{transition:none}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.art{min-height:170px}.pitch{width:145px;height:145px}.room{grid-template-columns:1fr}.shell{padding-top:16px}}
+.setup-grid{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:10px;align-items:end}
+.setup-grid .field{margin:8px 0}.setup-grid .wide{margin-top:0}.setup-note{color:#8fb1a8;font-size:11px;line-height:1.45;margin:-2px 0 8px}
+.wicket-status{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px;padding:10px 12px;border:1px solid #3a6c61;background:#082a2d;border-radius:12px;color:#c9f4e5;font-size:12px}.wicket-status strong{color:#ffe19a;font:700 15px Outfit}
+.match-intro{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:18px;background:#020e12ef}.match-intro.active{display:grid}
+.match-intro-card{width:min(520px,100%);padding:26px;border:1px solid #5aa58e;border-radius:23px;background:linear-gradient(145deg,#12443f,#09252d);box-shadow:0 24px 90px #000b;text-align:center;animation:matchIntroPop .65s cubic-bezier(.16,.88,.24,1) both}
+.match-intro-icon{font-size:46px;line-height:1.1;margin-bottom:10px;animation:matchIntroBall 1.4s ease-in-out infinite}
+.match-intro-kicker{color:var(--mint);font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase}.match-intro-card h2{font:800 clamp(27px,5vw,38px)/1.05 Outfit;margin:9px 0}
+.match-intro-card p{margin:0 auto;color:#bfdad0;font-size:13px;line-height:1.5;max-width:390px}
+.match-intro-stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.match-intro-stat{padding:15px 10px;border:1px solid #36766a;border-radius:15px;background:#082d32}
+.match-intro-stat b{display:block;color:#9bffda;font:800 30px Outfit}.match-intro-stat span{display:block;margin-top:3px;color:#b9d6cb;font-size:11px}
+.match-intro-players{padding:12px;border-radius:13px;background:#061f25;color:#dffff2;font-size:12px;line-height:1.6}.match-intro-toss{margin:10px 0 0;color:#ffe2a0;font-size:12px;font-weight:700}
+.match-intro-close{width:100%;margin-top:18px;border:0;border-radius:12px;padding:13px;background:linear-gradient(135deg,#9bffda,#48d7aa);color:#06251f;font-weight:900}
+@keyframes matchIntroPop{0%{opacity:0;transform:translateY(20px) scale(.92)}65%{opacity:1;transform:translateY(-3px) scale(1.015)}100%{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes matchIntroBall{0%,100%{transform:translateY(2px) rotate(-8deg)}50%{transform:translateY(-6px) rotate(8deg)}}
+.moment-card.innings{min-width:min(330px,calc(100vw - 36px));border-color:#66d7b2;background:linear-gradient(145deg,#164e45fa,#09252df5)}
+.moment-card.innings strong{font-size:clamp(29px,7vw,44px);color:#a1ffdb;text-shadow:0 5px 24px #6fffc766}.moment-card .moment-detail{margin-top:4px;color:#ffe2a0;font-size:12px;font-weight:700;text-align:center}
+@media(max-width:640px){.setup-grid{grid-template-columns:1fr 1fr}.setup-grid .create-submit{grid-column:1/-1}.match-intro-card{padding:21px}}
+@media(max-width:420px){.setup-grid{grid-template-columns:1fr}.setup-grid .create-submit{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){.match-intro-card,.match-intro-icon{animation:none!important}}
+@media(max-width:520px){.shell{width:calc(100% - 18px)}.hero-copy{padding:24px}.hero h1{letter-spacing:-1.5px}.panel{padding:17px;border-radius:18px}.grid{grid-template-columns:1fr}.row{grid-template-columns:1fr 105px}.head{flex-direction:column}.actions{width:100%}.actions button{flex:1}.number{font-size:20px}.players{gap:7px}}
+</style></head>
+<body><div class="shell"><header class="top"><div class="brand"><div class="logo">HC</div><div><b>Hand Cricket</b><small>Play beyond the playground</small></div></div><div class="online">● Online rooms</div></header><main id="app"></main><div class="footer">Classic 1–6 rules · Private invite rooms · Spectators welcome</div></div><div id="toast" class="toast" role="status"></div><div id="momentFx" class="moment-fx" role="button" tabindex="0" aria-label="Tap anywhere to dismiss the match announcement" aria-live="polite"></div>
+<div class="match-intro" id="matchIntro" aria-hidden="true"><div class="match-intro-card">
+  <div class="match-intro-icon">🏏</div><div class="match-intro-kicker">Match is ready</div><h2>Game on!</h2>
+  <p>Both players are in. Here are tonight's match settings.</p>
+  <div class="match-intro-stats"><div class="match-intro-stat"><b id="introOvers">2</b><span>OVERS PER INNINGS</span></div><div class="match-intro-stat"><b id="introWickets">1</b><span>WICKETS PER PLAYER</span></div></div>
+  <div class="match-intro-players" id="introPlayers"></div><div class="match-intro-toss" id="introToss"></div>
+  <button class="match-intro-close" type="button" id="matchIntroClose">Let's play</button>
+</div></div>
+<div class="story-overlay" id="storyOverlay" aria-hidden="true">
+  <div class="story-backdrop" data-story-close></div>
+  <section class="story-dialog" role="dialog" aria-modal="true" aria-labelledby="storyTitle">
+    <header class="story-header">
+      <div><div class="story-kicker">Three Animated Memories</div><h2 id="storyTitle">Choose a story</h2><p>Choose a story to open its animated memory.</p></div>
+      <button type="button" class="story-close" id="storyClose" aria-label="Close story">✕</button>
+    </header>
+    <div class="story-chooser" id="storyChooser">
+      <button class="story-option" type="button" data-story-select="last-over">
+        <span class="story-option-number">Story 01</span>
+        <h3>The Last Over</h3>
+        <p>A schoolyard hand-cricket game, big moments, close rivalry and a friendship that lasts.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
+      <button class="story-option" type="button" data-story-select="chemistry-lab">
+        <span class="story-option-number">Story 02</span>
+        <h3>Chemistry Lab Memories</h3>
+        <p>A second animated trip back to school and the memories made in the chemistry lab.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
+      <button class="story-option" type="button" data-story-select="toss-to-victory">
+        <span class="story-option-number">Story 03</span>
+        <h3>Toss to Victory</h3>
+        <p>From the coin toss to big shots, dramatic wickets and the final win.</p>
+        <span class="story-option-action">Open story&nbsp; →</span>
+      </button>
+    </div>
+    <div class="story-viewer" id="storyViewer" hidden>
+      <button class="story-back" type="button" id="storyBack">← All stories</button>
+      <div class="story-video-wrap">
+        <img class="story-video" id="storyGif" alt="Selected animated school memory" decoding="async">
+      </div>
+      <div class="story-copy" id="storyCopy"></div>
+      <div class="story-ending" id="storyEnding"></div>
+    </div>
+  </section>
+</div>
+<script type="module">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.57.4';
+const SUPABASE_URL='https://kjoqtwdzlpwqnafetbfj.supabase.co';const SUPABASE_KEY='sb_publishable_rmS8JkwJWnKwtrpwYLIAEg_K4dRcO3b';const db=createClient(SUPABASE_URL,SUPABASE_KEY);
+const app=document.getElementById('app'),toastEl=document.getElementById('toast');let current=null,solo=null,poller=null,toastTimer,lastSeenEventId=null,eventBaselineInitialized=false,lastRenderedInnings=null;
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const notify=m=>{toastEl.textContent=m;toastEl.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2600)};
+const storyData={
+  'last-over':{
+    src:'/assets/hand-cricket-story.gif',
+    alt:'The Last Over — animated Hand Cricket story',
+    title:'The Last Over',
+    description:'A schoolyard game. A lifelong rivalry. One friendship that never fades.',
+    copy:'On a quiet school afternoon, two friends had no bat, no ball and no playground. So they made a game with just their hands. A quick challenge turned into lunch-break battles, impossible sixes, dramatic wickets and a rivalry their whole class loved. Years later, the school days may be behind them, but whenever they meet, one question returns: “One more over?”',
+    ending:'Every legend starts with one hand, six numbers, and a friend.'
+  },
+  'chemistry-lab':{
+    src:'/assets/hand-cricket-chemistry-lab-memories.gif',
+    alt:'Chemistry Lab Memories — animated school memory',
+    title:'Chemistry Lab Memories',
+    description:'A second animated trip back to school.',
+    copy:'A second chapter of school memories, bringing the chemistry lab days back to life — the experiments, the classroom moments and the friends who made those days special.',
+    ending:'Some school memories stay with us long after the bell rings.'
+  },
+  'toss-to-victory':{
+    src:'/assets/hand-cricket-toss-to-victory.gif',
+    alt:'Toss to Victory — animated Hand Cricket match story',
+    title:'Toss to Victory',
+    description:'A coin toss, big shots and one final winner.',
+    copy:'Two players step in, the coin spins, and the toss decides who gets to choose bat or bowl. Every pick brings a new twist — boundaries, wickets and a tense finish. From the first toss to the final cheer, this is the journey from toss to victory.',
+    ending:'Win the toss. Play your shots. Own the victory.'
+  }
+};
+function showStoryChooser(){
+  const gif=document.getElementById('storyGif');
+  if(gif)gif.removeAttribute('src');
+  document.getElementById('storyChooser').hidden=false;
+  document.getElementById('storyViewer').hidden=true;
+  document.getElementById('storyTitle').textContent='Choose a story';
+  document.querySelector('.story-header p').textContent='Choose a story to open its animated memory.';
+}
+function selectStory(key){
+  const story=storyData[key];
+  if(!story)return;
+  document.getElementById('storyChooser').hidden=true;
+  document.getElementById('storyViewer').hidden=false;
+  document.getElementById('storyTitle').textContent=story.title;
+  document.querySelector('.story-header p').textContent=story.description;
+  document.getElementById('storyCopy').textContent=story.copy;
+  document.getElementById('storyEnding').textContent=story.ending;
+  const gif=document.getElementById('storyGif');
+  gif.alt=story.alt;
+  gif.src=story.src;
+}
+function openStory(){
+  const overlay=document.getElementById('storyOverlay');
+  if(!overlay)return;
+  overlay.classList.add('open');
+  overlay.setAttribute('aria-hidden','false');
+  document.body.classList.add('story-open');
+  showStoryChooser();
+  document.getElementById('storyClose')?.focus();
+}
+function closeStory(){
+  const overlay=document.getElementById('storyOverlay');
+  if(!overlay)return;
+  overlay.classList.remove('open');
+  overlay.setAttribute('aria-hidden','true');
+  document.body.classList.remove('story-open');
+  const gif=document.getElementById('storyGif');
+  if(gif)gif.removeAttribute('src');
+  document.getElementById('storyChooser').hidden=false;
+  document.getElementById('storyViewer').hidden=true;
+  document.getElementById('storyOpen')?.focus();
+}
+document.getElementById('storyOpen')?.addEventListener('click',openStory);
+document.getElementById('storyClose')?.addEventListener('click',closeStory);
+document.getElementById('storyBack')?.addEventListener('click',showStoryChooser);
+document.querySelectorAll('[data-story-select]').forEach(button=>button.addEventListener('click',()=>selectStory(button.dataset.storySelect)));
+document.querySelector('[data-story-close]')?.addEventListener('click',closeStory);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.getElementById('storyOverlay')?.classList.contains('open'))closeStory()});
+
+async function rpc(fn,args){const r=await db.rpc(fn,args);if(r.error)throw Error(r.error.message);return r.data}
+function save(s){if(!current||current.code!==s.code){lastSeenEventId=null;eventBaselineInitialized=false;lastRenderedInnings=null;}current=s;localStorage.setItem('hc-room-'+s.code,JSON.stringify(s));const u=new URL(location.href);u.searchParams.set('room',s.code);history.replaceState({},'',u)}
+function stop(){if(poller)clearInterval(poller);poller=null}
+function notifyServerOfLeave(){if(!current)return;const payload=JSON.stringify({p_code:current.code,p_token:current.token});fetch(SUPABASE_URL+'/rest/v1/rpc/hc_leave_room',{method:'POST',headers:{apikey:SUPABASE_KEY,Authorization:'Bearer '+SUPABASE_KEY,'Content-Type':'application/json'},body:payload,keepalive:true}).catch(()=>{})}
+window.addEventListener('pagehide',notifyServerOfLeave);
+function home(prefill=''){stop();current=null;solo=null;app.innerHTML=
+'<section class="hero"><div class="hero-copy"><div class="eyebrow">Your ground. Your rules.</div><h1>One hand.<br><span>Six numbers.</span><br>All the fun.</h1><p>Create a private room and challenge a friend. A fair toss decides who gets to choose bat or bowl. Follow every ball, chat during the match, or watch as a spectator.</p></div><div class="art"><div class="pitch"><button type="button" class="ball story-open" id="storyOpen" aria-label="Open Hand Cricket stories" title="📖 Story — tap to watch"><svg class="story-mark" viewBox="0 0 24 24" role="img" aria-label="Story"><path d="M12 7.1C9.8 5.7 7.1 5.2 3.8 5.4v12.1c3.2-.2 5.9.3 8.2 1.8 2.3-1.5 5-2 8.2-1.8V5.4c-3.3-.2-6 .3-8.2 1.7Z"/><path d="M12 7.1v12.2"/><path class="page-line" d="M6.4 8.5c1.5 0 2.8.2 4 .8M6.4 11.2c1.5 0 2.8.2 4 .8M17.6 8.5c-1.5 0-2.8.2-4 .8M17.6 11.2c-1.5 0-2.8.2-4 .8"/></svg></button></div><div class="art-tag tag1">1–6 classic rules</div><div class="art-tag tag2">Play with friends</div></div></section>'+
+'<section class="grid"><div class="panel"><h2>Create a room</h2><p class="sub">Share your invite link or room code. Once both players join, the toss winner chooses to bat or bowl.</p><form id="create"><div class="field"><label>Your display name</label><input id="createName" class="control" maxlength="24" placeholder="e.g. Subhadip" required></div><div class="setup-grid"><div class="field"><label>Overs per innings</label><select id="overs" class="control"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="3">3 overs</option><option value="5">5 overs</option><option value="10">10 overs</option><option value="20">20 overs</option></select></div><div class="field"><label>Wickets per player</label><select id="wicketsPerPlayer" class="control"><option value="1" selected>1 wicket</option><option value="2">2 wickets</option><option value="3">3 wickets</option><option value="5">5 wickets</option><option value="10">10 wickets</option></select></div><div class="field create-submit"><label>&nbsp;</label><button class="btn primary wide" type="submit">Create room</button></div></div><p class="setup-note">Each player gets the selected number of wickets in their batting innings. Overs can still end an innings earlier.</p></form>'+
+'<div class="split">or join a friend</div><form id="join"><div class="field"><label>Room code</label><input id="roomCode" class="control" maxlength="12" placeholder="12-character code" value="'+esc(prefill)+'" required></div><div class="field"><label>Your display name</label><input id="joinName" class="control" maxlength="24" placeholder="Your name" required></div><div class="row"><div class="field"><label>Join as</label><select id="joinRole" class="control"><option value="player">Player</option><option value="spectator">Spectator</option></select></div><div class="field"><label>&nbsp;</label><button class="btn secondary wide" type="submit">Join room</button></div></div></form></div>'+
+'<div class="panel"><div hidden aria-hidden="true"><h2>Leaderboard</h2><p class="sub">Players from completed matches.</p><div id="leaders" class="leaders"><div class="empty">Loading…</div></div></div><div class="split">how to play</div><p class="sub" style="margin:0">Both players secretly pick 1–6. If the numbers match, the batter loses a wicket; otherwise, they score their chosen number. The selected wicket limit or overs limit ends an innings.</p></div></section>';
+const createForm=document.getElementById('create'),joinForm=document.getElementById('join'),sourcePanel=createForm.closest('.panel'),grid=sourcePanel.parentElement;
+const createPanel=document.createElement('div'),joinPanel=document.createElement('div');
+createPanel.className='panel';joinPanel.className='panel';
+const createHeading=document.createElement('h2');createHeading.textContent='Create a room';
+const createIntro=document.createElement('p');createIntro.className='sub';createIntro.textContent='Set your match rules and share the invite link with a friend.';
+createPanel.append(createHeading,createIntro,createForm);
+const joinHeading=document.createElement('h2');joinHeading.textContent=prefill?'Join this room':'Join a room';
+const joinIntro=document.createElement('p');joinIntro.className='sub';joinIntro.textContent=prefill?'You have been invited to this match. Enter your name to join the room.':'Have an invite link or room code? Join your friend’s match here.';
+joinPanel.append(joinHeading,joinIntro,joinForm);
+sourcePanel.replaceWith(joinPanel,createPanel);
+if(!prefill){
+  const soloPanel=document.createElement('div');soloPanel.className='panel';soloPanel.style.gridColumn='1 / -1';
+  soloPanel.innerHTML='<div class="eyebrow">Play anytime</div><h2>Play vs Computer</h2><p class="sub">No invite, no waiting. Start a solo match against the computer using the same 1–6 hand-cricket rules.</p><form id="soloSetup"><div class="field"><label>Your display name</label><input id="soloName" class="control" maxlength="24" placeholder="Your name" value="You"></div><div class="setup-grid"><div class="field"><label>Overs per innings</label><select id="soloOvers" class="control"><option value="1">1 over</option><option value="2" selected>2 overs</option><option value="3">3 overs</option><option value="5">5 overs</option><option value="10">10 overs</option><option value="20">20 overs</option></select></div><div class="field"><label>Wickets per innings</label><select id="soloWickets" class="control"><option value="1" selected>1 wicket</option><option value="2">2 wickets</option><option value="3">3 wickets</option><option value="5">5 wickets</option><option value="10">10 wickets</option></select></div><div class="field create-submit"><label>&nbsp;</label><button class="btn primary wide" type="submit">🏏 Start solo match</button></div></div></form>';
+  createPanel.insertAdjacentElement('afterend',soloPanel);
+}
+if(prefill){
+  app.querySelector('.hero')?.remove();
+  grid.lastElementChild?.remove();
+  createPanel.remove();
+  const codeInput=document.getElementById('roomCode');if(codeInput){codeInput.readOnly=true;codeInput.setAttribute('aria-label','Invitation room code');}
+  const note=document.createElement('p');note.className='setup-note';note.textContent='This invitation is for an existing room. You can join it, but cannot create a room from this link.';
+  joinForm.append(note);
+  grid.style.gridTemplateColumns='1fr';joinPanel.style.gridColumn='1 / -1';joinPanel.style.width='100%';joinPanel.style.maxWidth='520px';joinPanel.style.margin='0 auto';
+}
+document.getElementById('create')?.addEventListener('submit',createRoom);joinForm.addEventListener('submit',joinRoom);document.getElementById('soloSetup')?.addEventListener('submit',startSolo);document.getElementById('storyOpen')?.addEventListener('click',openStory)}
+async function loadLeaders(){const el=document.getElementById('leaders');if(!el)return;try{const rows=await rpc('hc_get_leaderboard',{});el.innerHTML=rows.length?rows.map((r,i)=>'<div class="leader"><span class="rank">#'+(i+1)+'</span><span><b>'+esc(r.name)+'</b><div class="muted">'+r.games+' games · '+r.runs+' runs</div></span><span class="wins">'+r.wins+' W</span></div>').join(''):'<div class="empty">No matches yet. Be the first!</div>'}catch{el.innerHTML='<div class="empty">Leaderboard will appear after completed matches.</div>'}}
+async function createRoom(e){e.preventDefault();const b=e.submitter;b.disabled=true;try{const d=await rpc('hc_create_room',{p_name:document.getElementById('createName').value.trim(),p_overs:Number(document.getElementById('overs').value),p_wickets_per_player:Number(document.getElementById('wicketsPerPlayer').value)});save({code:d.code,token:d.token,role:'player',seat:1});await enter()}catch(err){notify(err.message)}finally{b.disabled=false}}
+async function joinRoom(e){e.preventDefault();const form=e.currentTarget,b=e.submitter||form.querySelector('button[type=submit]');if(b){b.disabled=true;b.textContent='Joining…'}try{const codeInput=document.getElementById('roomCode'),nameInput=document.getElementById('joinName'),roleInput=document.getElementById('joinRole');const code=(codeInput?.value||'').trim().toUpperCase(),name=(nameInput?.value||'').trim(),role=roleInput?.value||'player';if(!code||!name)throw Error('Enter the room code and your display name.');const d=await rpc('hc_join_room',{p_code:code,p_name:name,p_role:role});if(!d?.code||!d?.token)throw Error('The room did not return a valid join session. Please try again.');save({code:d.code,token:d.token,role:d.role,seat:d.seat});const room=await rpc('hc_get_room',{p_code:d.code,p_token:d.token});if(!room?.code)throw Error('You joined, but the room could not be loaded. Please refresh the page.');renderRoom(room);stop();poller=setInterval(refresh,1500)}catch(err){notify(err?.message||'Could not join the room. Please try again.')}finally{if(b){b.disabled=false;b.textContent='Join room'}}}
+async function enter(){await refresh();if(current){stop();poller=setInterval(refresh,1500)}}
+async function refresh(){if(!current)return;try{const d=await rpc('hc_get_room',{p_code:current.code,p_token:current.token});renderRoom(d)}catch(err){stop();if(/room not found/i.test(err.message)){const expired=current?.code;if(expired)localStorage.removeItem('hc-room-'+expired);current=null;const u=new URL(location.href);u.searchParams.delete('room');history.replaceState({},'',u);home(expired||'');notify('Room not found. Check the invitation link.');return}notify(err.message)}}
+async function leaveRoom(){const leaving=current;if(!leaving)return;stop();try{await rpc('hc_leave_room',{p_code:leaving.code,p_token:leaving.token})}catch(e){notify('Room cleanup will finish automatically if the connection drops.')}localStorage.removeItem('hc-room-'+leaving.code);current=null;const u=new URL(location.href);u.searchParams.delete('room');history.replaceState({},'',u);home()}
+function renderRoom(d){
+ const oldInput=document.getElementById('chatInput'),draft=oldInput?.value??'',keepChatFocus=oldInput===document.activeElement,caret=oldInput?.selectionStart??draft.length,feed=document.getElementById('chatFeed'),bottom=!feed||feed.scrollTop<40;
+ const members=d.members||[],players=members.filter(m=>m.role==='player'),spectators=members.filter(m=>m.role==='spectator'),p1Member=players.find(m=>m.seat===1),p2Member=players.find(m=>m.seat===2),p1=p1Member?.name||'Waiting for host',p2=p2Member?.name||'Waiting for opponent',me=d.me||{};
+ const batting=d.batting_seat===1?p1:p2,tossWinnerName=d.toss_winner===1?p1:p2,canChoose=me.role==='player'&&d.status==='playing'&&!me.has_submitted;
+ const wicketLimit=Number(d.wickets_per_player)||1,wicketsLost=Number(d.wickets_lost)||0,wicketsRemaining=Math.max(0,Number(d.wickets_remaining??(wicketLimit-wicketsLost)));
+ const newestEvent=(d.events||[])[0]||null;let celebration=null,inningsChanged=false;
+ if(!eventBaselineInitialized){lastSeenEventId=newestEvent?String(newestEvent.id):null;eventBaselineInitialized=true;}
+ else if(newestEvent){const eventId=String(newestEvent.id);if(eventId!==lastSeenEventId){lastSeenEventId=eventId;celebration=newestEvent;}}
+ if(lastRenderedInnings===null)lastRenderedInnings=Number(d.innings)||1;
+ else if(Number(d.innings)!==lastRenderedInnings){inningsChanged=Number(d.innings)===2&&lastRenderedInnings===1;lastRenderedInnings=Number(d.innings)||1;}
+ const events=(d.events||[]).map(x=>{const wicket=eventIsWicket(x),runs=wicket?0:(Number(x.runs)||0),wicketNo=Number(x.wicket_no)||0;return '<div class="event"><span><strong>'+x.innings+'.'+x.ball_no+'</strong> · '+esc(x.batter_name)+' '+x.batter_choice+' vs '+esc(x.bowler_name)+' '+x.bowler_choice+'</span><b class="'+(wicket?'out':'')+'">'+(wicket?'OUT'+(wicketNo?' · '+wicketNo:''):'+'+runs)+'</b></div>'}).join('');
+ const chats=(d.chat||[]).map(x=>'<div class="chatitem"><b>'+esc(x.name)+'</b>'+esc(x.message)+'</div>').join('');
+ app.innerHTML='<section class="room"><div class="stack"><div class="panel"><div class="head"><div><div class="eyebrow">Private room</div><div class="code">'+esc(d.code)+'</div><div class="muted">'+d.overs+' over(s) each · '+wicketLimit+' wicket(s) each · '+d.status.toUpperCase()+'</div></div><div class="actions"><button id="copy" class="btn secondary small">Copy invite</button><button id="leave" class="btn ghost small">Leave</button></div></div>'+
+ '<div class="players"><div class="player"><small>Player 1</small><b>'+esc(p1)+'</b><div class="presence"><i class="presence-dot '+(p1Member?.online?'on':'off')+'"></i><span>'+(p1Member?(p1Member.online?'Online':'Offline'):'Not joined')+'</span></div></div><div class="player"><small>Player 2</small><b>'+esc(p2)+'</b><div class="presence"><i class="presence-dot '+(p2Member?.online?'on':'off')+'"></i><span>'+(p2Member?(p2Member.online?'Online':'Offline'):'Not joined')+'</span></div></div></div><div class="watchers">'+(spectators.length?'Watching: '+spectators.map(s=>esc(s.name)).join(', '):'No spectators yet')+' · You are '+esc(me.role||current.role)+(me.seat?' · Player '+me.seat:'')+'</div>'+
+ (d.status==='waiting'&&me.seat===1&&players.length<2?'<div class="wait">Waiting for your opponent. Share the invite link.</div>':'')+(d.status==='toss'?'<div class="toss-box"><div class="eyebrow">Coin toss</div><b>🪙 '+esc(tossWinnerName)+' won the toss!</b>'+(me.role==='player'&&me.seat===d.toss_winner?'<p>You won! Choose how to start the match.</p><div class="toss-actions"><button class="btn primary" data-toss="bat">🏏 Bat first</button><button class="btn secondary" data-toss="bowl">🎯 Bowl first</button></div>':'<div class="wait">Waiting for '+esc(tossWinnerName)+' to choose bat or bowl…</div>')+'</div>':'')+(d.status==='completed'?'<div class="result">'+esc(d.result_text||'Match complete.')+'</div>'+(me.role==='player'?'<button id="rematch" class="btn primary wide" style="margin-top:12px">Play rematch</button>':'<div class="wait">A player can start a rematch.</div>'):'')+'</div>'+
+ '<div class="panel score"><div class="scoretop"><span>'+(d.status==='waiting'?'Waiting for opponent':d.status==='toss'?'Coin toss':d.status==='completed'?'Final score':'Innings '+d.innings+' · '+esc(batting)+' batting')+'</span><span>'+(d.status==='playing'?Math.floor(d.balls/6)+'.'+d.balls%6+' / '+d.overs+'.0':'')+'</span></div><div class="bigscore">'+(d.status==='waiting'||d.status==='toss'?'—':d.score)+'</div><div class="target">'+(d.status==='playing'&&d.innings===2?'Target '+d.target:'runs')+'</div><div class="details">'+(d.toss_choice?'Toss: '+esc(tossWinnerName)+' won and chose to '+esc(d.toss_choice.toUpperCase())+'. ':'')+(d.innings===2&&d.first_score!==null?'First innings: '+d.first_score+' runs':'Each player gets '+wicketLimit+' wicket(s); the selected wicket or overs limit ends an innings.')+'</div>'+
+ (d.status==='playing'?'<div class="wicket-status"><span>Wickets used this innings</span><strong>'+wicketsLost+' / '+wicketLimit+' · '+wicketsRemaining+' left</strong></div><div class="sep"></div><div class="role">'+(me.role==='spectator'?'You are watching live.':me.seat===d.batting_seat?'You are batting. Pick a number.':'You are bowling. Pick a number.')+'</div>'+(me.role==='player'?'<div class="numbers">'+[1,2,3,4,5,6].map(n=>'<button class="number" data-n="'+n+'" '+(canChoose?'':'disabled')+'>'+n+'</button>').join('')+'</div>':'')+(me.has_submitted?'<div class="wait">Your pick is locked. Waiting for the other player…</div>':'')+(d.pending_count===1&&!me.has_submitted&&me.role==='player'?'<div class="wait">Your opponent has picked. Your turn!</div>':''):'')+'</div>'+
+ '<div class="panel"><h2>Ball-by-ball</h2><p class="sub">Latest match events</p><div class="events">'+(events||'<div class="empty">No balls played yet.</div>')+'</div></div></div>'+
+ '<aside class="stack"><div class="panel"><h2>Room chat</h2><p class="sub">Visible to players and spectators.</p><div class="chatfeed" id="chatFeed">'+(chats||'<div class="empty">Say hello to everyone!</div>')+'</div><form id="chatForm" class="chatform"><input id="chatInput" class="control" maxlength="300" placeholder="Write a message…" value="'+esc(draft)+'"><button class="btn primary small">Send</button></form></div><div class="panel"><h2>Rules</h2><p class="sub" style="margin:0">Both picks are hidden until both players choose. Equal numbers lose one wicket; otherwise, the batting player scores the chosen number. Each player has '+wicketLimit+' wicket(s), and the selected overs limit can also end the innings.</p></div></aside></section>';
+ const nextFeed=document.getElementById('chatFeed');if(nextFeed&&bottom)nextFeed.scrollTop=0;const nextInput=document.getElementById('chatInput');if(nextInput&&keepChatFocus){nextInput.focus();try{nextInput.setSelectionRange(caret,caret)}catch{}}
+ document.getElementById('copy').onclick=copyInvite;document.getElementById('leave').onclick=leaveRoom;
+ document.getElementById('rematch')?.addEventListener('click',rematch);document.querySelectorAll('[data-toss]').forEach(b=>b.addEventListener('click',()=>chooseToss(b.dataset.toss)));document.querySelectorAll('[data-n]').forEach(b=>b.addEventListener('click',()=>submit(Number(b.dataset.n))));document.getElementById('chatForm').addEventListener('submit',sendChat);
+ if(d.status==='toss'&&p1Member&&p2Member)maybeShowMatchIntro(d,p1,p2,tossWinnerName);
+ if(celebration||inningsChanged){const finalWicketEndedFirstInnings=!!(inningsChanged&&celebration&&eventIsWicket(celebration)&&Number(celebration.wicket_no||0)>=(Number(d.wickets_per_player)||1));const hasVisibleBallMoment=!!celebration&&!finalWicketEndedFirstInnings&&(eventIsWicket(celebration)||Number(celebration.runs)===4||Number(celebration.runs)===6);if(celebration&&!finalWicketEndedFirstInnings)celebrateEvent(celebration,d);if(inningsChanged)setTimeout(()=>showInningsChange(d,p1,p2),hasVisibleBallMoment?2150:250);}
+}
+async function copyInvite(){const u=new URL(location.href);u.searchParams.set('room',current.code);try{await navigator.clipboard.writeText(u.toString());notify('Invite link copied!')}catch{prompt('Copy invite link:',u.toString())}}
+async function chooseToss(choice){document.querySelectorAll('[data-toss]').forEach(b=>b.disabled=true);try{await rpc('hc_choose_toss',{p_code:current.code,p_token:current.token,p_choice:choice});notify('Toss decision saved. Let’s play!');await refresh()}catch(e){notify(e.message);await refresh()}}
+async function rematch(){const button=document.getElementById('rematch');if(button)button.disabled=true;localStorage.removeItem('hc-match-intro-'+current.code);try{await rpc('hc_rematch',{p_code:current.code,p_token:current.token});notify('New toss! The winner chooses bat or bowl.');await refresh()}catch(e){notify(e.message);await refresh()}}
+function eventIsWicket(e){const a=e?.batter_choice,b=e?.bowler_choice,sameNumbers=a!==null&&a!==undefined&&b!==null&&b!==undefined&&Number(a)===Number(b);return e?.wicket===true||e?.wicket==='true'||sameNumbers}
+function closeMatchIntro(){const el=document.getElementById('matchIntro');if(el){el.classList.remove('active');el.setAttribute('aria-hidden','true')}}
+function maybeShowMatchIntro(d,p1,p2,tossWinnerName){
+ const key='hc-match-intro-'+d.code;if(localStorage.getItem(key))return;localStorage.setItem(key,'1');
+ document.getElementById('introOvers').textContent=String(d.overs);
+ document.getElementById('introWickets').textContent=String(d.wickets_per_player||1);
+ document.getElementById('introPlayers').innerHTML='<b>'+esc(p1)+'</b> vs <b>'+esc(p2)+'</b><br>'+Math.max(1,Number(d.overs)||1)*6+' balls per innings';
+ document.getElementById('introToss').textContent='Toss winner: '+tossWinnerName+' · Choose bat or bowl after this';
+ const el=document.getElementById('matchIntro');el.classList.add('active');el.setAttribute('aria-hidden','false');
+}
+document.getElementById('matchIntroClose')?.addEventListener('click',closeMatchIntro);
+function dismissMoment(){const fx=document.getElementById('momentFx');if(!fx||!fx.classList.contains('active'))return;fx.classList.remove('active');fx.innerHTML=''}
+const momentFxElement=document.getElementById('momentFx');momentFxElement?.addEventListener('click',dismissMoment);momentFxElement?.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();dismissMoment()}});
+function showInningsChange(d,p1,p2){
+ const fx=document.getElementById('momentFx');if(!fx)return;
+ const newBatter=d.batting_seat===1?p1:p2,newBowler=d.batting_seat===1?p2:p1;
+ fx.innerHTML='<div class="moment-backdrop"></div><div class="moment-card innings"><div class="moment-icon">🔄</div><strong>INNINGS BREAK</strong><span>'+esc(newBatter)+' is batting now</span><div class="moment-detail">'+esc(newBowler)+' will bowl · First innings: '+esc(d.first_score??0)+' runs</div><div class="moment-detail">Wickets reset · '+esc(d.wickets_per_player||1)+' available</div></div><div class="moment-hint">Tap anywhere to dismiss</div>';
+ fx.classList.add('active');const card=fx.querySelector('.moment-card');card.addEventListener('animationend',ev=>{if(ev.target!==card)return;fx.classList.remove('active');fx.innerHTML=''}, {once:true});
+}
+function celebrateEvent(e,d){
+ const wicket=eventIsWicket(e),kind=wicket?'out':Number(e.runs)===6?'six':Number(e.runs)===4?'four':null;if(!kind)return;
+ const fx=document.getElementById('momentFx');if(!fx)return;
+ const matchWon=d?.status==='completed',limit=Number(d?.wickets_per_player)||1,wicketNo=Number(e.wicket_no)||1,remaining=Math.max(0,limit-wicketNo),isLastWicket=wicket&&wicketNo>=limit;
+ const members=d?.members||[],playerOne=members.find(m=>m.role==='player'&&Number(m.seat)===1),playerTwo=members.find(m=>m.role==='player'&&Number(m.seat)===2);
+ const secondBattingSeat=Number(d?.batting_seat)||1,firstBattingSeat=3-secondBattingSeat;
+ const firstScore=Number(d?.first_score)||0,secondScore=Number(d?.second_score??d?.score)||0;
+ const playerOneScore=firstBattingSeat===1?firstScore:secondScore,playerTwoScore=firstBattingSeat===2?firstScore:secondScore;
+ const winnerSeat=matchWon?(secondScore>firstScore?secondBattingSeat:secondScore<firstScore?firstBattingSeat:0):null;
+ const isPlayer=d?.me?.role==='player',isWinner=matchWon&&winnerSeat!==0&&isPlayer&&Number(d.me.seat)===winnerSeat,isLoser=matchWon&&winnerSeat!==0&&isPlayer&&!isWinner;
+ const winnerName=winnerSeat===1?(playerOne?.name||'Player 1'):winnerSeat===2?(playerTwo?.name||'Player 2'):'';
+ const scoreLine=matchWon?'Final score: '+esc(playerOne?.name||'Player 1')+' '+playerOneScore+' – '+esc(playerTwo?.name||'Player 2')+' '+playerTwoScore+'.':'';
+ const title=matchWon?(winnerSeat===0?'MATCH TIED!':isWinner?'YOU WON!':isLoser?'YOU LOST!':winnerName+' WON!'):wicket?(isLastWicket?'LAST WICKET!':'WICKET '+wicketNo+'!'):kind==='six'?'SIX!':'FOUR!';
+ const icon=matchWon?(winnerSeat===0?'🤝':isWinner?'🏆':isLoser?'😔':'🏏'):wicket?'💥':kind==='six'?'🚀':'🏏';
+ const subtitle=matchWon?(esc(d.result_text||'Match complete.')+' '+scoreLine):wicket?(isLastWicket?esc(e.batter_name)+' is out · all wickets used':esc(e.batter_name)+' is out · '+remaining+' wicket(s) remaining'):kind==='six'?'That’s gone all the way!':'Beautiful boundary!';
+ const sparks=kind==='six'||(matchWon&&!isLoser)?Array.from({length:18},(_,i)=>'<i class="spark" style="--a:'+(i*20)+'deg"></i>').join(''):'';
+ const wicketDetail=wicket&&!matchWon?'<div class="moment-detail">Wicket '+wicketNo+' of '+limit+'</div>':'';
+ const resultClass=matchWon?(isWinner?' winner':isLoser?' loser':winnerSeat===0?' innings':' winner'):'';
+ fx.innerHTML='<div class="moment-backdrop"></div><div class="moment-card '+kind+resultClass+'"><div class="moment-icon">'+icon+'</div><strong>'+title+'</strong><span>'+subtitle+'</span>'+wicketDetail+sparks+'</div><div class="moment-hint">Tap anywhere to dismiss</div>';
+ fx.classList.add('active');if(kind==='out'&&!matchWon){const room=document.querySelector('.room');if(room){room.classList.remove('out-shake');void room.offsetWidth;room.classList.add('out-shake');setTimeout(()=>room.classList.remove('out-shake'),650)}}
+ const card=fx.querySelector('.moment-card');card.addEventListener('animationend',ev=>{if(ev.target!==card)return;fx.classList.remove('active');fx.innerHTML=''}, {once:true});
+}
+async function submit(n){document.querySelectorAll('[data-n]').forEach(b=>b.disabled=true);try{const r=await rpc('hc_submit_choice',{p_code:current.code,p_token:current.token,p_choice:n});notify(r.waiting?'Pick locked. Waiting for opponent…':'Ball resolved!');await refresh()}catch(e){notify(e.message);await refresh()}}
+async function sendChat(e){e.preventDefault();const input=document.getElementById('chatInput'),message=input.value.trim();if(!message)return;try{await rpc('hc_send_chat',{p_code:current.code,p_token:current.token,p_message:message});await refresh();const next=document.getElementById('chatInput');if(next)next.value='';document.getElementById('chatFeed').scrollTop=0}catch(e){notify(e.message)}}
+
+function startSolo(e){
+ e.preventDefault();
+ createSoloGame(
+  (document.getElementById('soloName')?.value||'You').trim()||'You',
+  Number(document.getElementById('soloOvers')?.value)||2,
+  Number(document.getElementById('soloWickets')?.value)||1
+ );
+}
+function createSoloGame(name,overs,wickets){
+ stop();current=null;
+ solo={playerName:name,computerName:'Computer',overs:Math.max(1,Math.min(20,overs)),wicketLimit:Math.max(1,Math.min(10,wickets)),innings:1,status:'toss',tossWinner:Math.random()<.5?'player':'computer',tossChoice:null,firstBattingSide:null,battingSide:null,score:0,firstScore:null,secondScore:null,target:null,balls:0,wicketsLost:0,events:[],eventSeq:0,resultText:''};
+ if(solo.tossWinner==='computer'){
+  solo.tossChoice=Math.random()<.5?'bat':'bowl';
+  solo.firstBattingSide=solo.tossChoice==='bat'?'computer':'player';
+  beginSoloMatch();
+  notify('Computer won the toss and chose to '+solo.tossChoice+' first.');
+ }else{
+  renderSolo();
+  notify('You won the toss! Choose to bat or bowl first.');
+ }
+}
+function beginSoloMatch(){
+ if(!solo)return;
+ solo.status='playing';solo.innings=1;solo.battingSide=solo.firstBattingSide;solo.score=0;solo.balls=0;solo.wicketsLost=0;solo.firstScore=null;solo.secondScore=null;solo.target=null;solo.events=[];solo.eventSeq=0;solo.resultText='';
+ renderSolo();
+}
+function chooseSoloToss(choice){
+ if(!solo||solo.status!=='toss')return;
+ solo.tossChoice=choice;solo.firstBattingSide=choice==='bat'?'player':'computer';beginSoloMatch();
+ notify(choice==='bat'?'You will bat first. Good luck!':'You will bowl first. Stop the computer!');
+}
+function soloRoomData(){
+ const firstSeat=solo.firstBattingSide==='player'?1:2,secondSeat=3-firstSeat,battingSeat=solo.innings===1?firstSeat:secondSeat;
+ return {status:solo.status,wickets_per_player:solo.wicketLimit,batting_seat:battingSeat,first_score:solo.firstScore,second_score:solo.secondScore??solo.score,score:solo.score,members:[{role:'player',seat:1,name:solo.playerName},{role:'player',seat:2,name:solo.computerName}],me:{role:'player',seat:1},result_text:solo.resultText};
+}
+function renderSolo(){
+ if(!solo)return;
+ const batting=solo.battingSide==='player'?solo.playerName:solo.computerName;
+ const wicketsRemaining=Math.max(0,solo.wicketLimit-solo.wicketsLost);
+ const eventHtml=solo.events.map(x=>'<div class="event"><span><strong>'+x.innings+'.'+x.ball_no+'</strong> · '+esc(x.batter_name)+' '+x.batter_choice+' vs '+esc(x.bowler_name)+' '+x.bowler_choice+'</span><b class="'+(x.wicket?'out':'')+'">'+(x.wicket?'OUT · '+x.wicket_no:'+'+x.runs)+'</b></div>').join('');
+ const tossHtml=solo.status==='toss'?'<div class="toss-box"><div class="eyebrow">Coin toss</div><b>🪙 You won the toss!</b><p>Choose how you want to start the match.</p><div class="toss-actions"><button class="btn primary" data-solo-toss="bat">🏏 Bat first</button><button class="btn secondary" data-solo-toss="bowl">🎯 Bowl first</button></div></div>':'';
+ const resultHtml=solo.status==='completed'?'<div class="result">'+esc(solo.resultText)+'</div><button id="soloRematch" class="btn primary wide" style="margin-top:12px">Play again</button>':'';
+ const ballPanel=solo.status==='playing'?'<div class="wicket-status"><span>Wickets used this innings</span><strong>'+solo.wicketsLost+' / '+solo.wicketLimit+' · '+wicketsRemaining+' left</strong></div><div class="sep"></div><div class="role">'+(solo.battingSide==='player'?'You are batting. Pick your number.':'You are bowling. Pick a number to challenge the computer.')+'</div><div class="numbers">'+[1,2,3,4,5,6].map(n=>'<button class="number" data-solo-n="'+n+'">'+n+'</button>').join('')+'</div>':'';
+ app.innerHTML='<section class="room"><div class="stack"><div class="panel"><div class="head"><div><div class="eyebrow">Solo match · vs computer</div><div class="code">🏏 '+esc(solo.playerName)+' vs Computer</div><div class="muted">'+solo.overs+' over(s) each · '+solo.wicketLimit+' wicket(s) each · '+solo.status.toUpperCase()+'</div></div><div class="actions"><button id="soloLeave" class="btn ghost small">Leave</button></div></div>'+
+ '<div class="players"><div class="player"><small>You</small><b>'+esc(solo.playerName)+'</b><div class="presence"><i class="presence-dot on"></i><span>Player</span></div></div><div class="player"><small>Opponent</small><b>🤖 Computer</b><div class="presence"><i class="presence-dot on"></i><span>Ready to play</span></div></div></div>'+
+ tossHtml+resultHtml+'</div><div class="panel score"><div class="scoretop"><span>'+(solo.status==='toss'?'Coin toss':solo.status==='completed'?'Final score':'Innings '+solo.innings+' · '+esc(batting)+' batting')+'</span><span>'+(solo.status==='playing'?Math.floor(solo.balls/6)+'.'+solo.balls%6+' / '+solo.overs+'.0':'')+'</span></div><div class="bigscore">'+(solo.status==='toss'?'—':solo.score)+'</div><div class="target">'+(solo.status==='playing'&&solo.innings===2?'Target '+solo.target:'runs')+'</div><div class="details">'+(solo.innings===2&&solo.firstScore!==null?'First innings: '+solo.firstScore+' runs':'Each innings ends at the selected wicket or overs limit.')+'</div>'+ballPanel+'</div>'+
+ '<div class="panel"><h2>Ball-by-ball</h2><p class="sub">Latest solo match events</p><div class="events">'+(eventHtml||'<div class="empty">The first ball is waiting for you.</div>')+'</div></div></div>'+
+ '<aside class="stack"><div class="panel"><h2>Rules</h2><p class="sub" style="margin:0">Both sides secretly choose a number from 1–6. Matching numbers mean the batter is out. Otherwise, the batter scores the number they chose. The innings changes when the wicket or overs limit is reached.</p></div><div class="panel"><h2>Computer opponent</h2><p class="sub" style="margin:0">The computer chooses a fresh number on every ball. Your picks are never sent to a room or stored online — this match runs locally in your browser.</p></div></aside></section>';
+ document.getElementById('soloLeave').onclick=leaveSolo;
+ document.getElementById('soloRematch')?.addEventListener('click',rematchSolo);
+ document.querySelectorAll('[data-solo-toss]').forEach(b=>b.addEventListener('click',()=>chooseSoloToss(b.dataset.soloToss)));
+ document.querySelectorAll('[data-solo-n]').forEach(b=>b.addEventListener('click',()=>soloPick(Number(b.dataset.soloN))));
+}
+function computerNumber(){return Math.floor(Math.random()*6)+1}
+function soloPick(n){
+ if(!solo||solo.status!=='playing'||n<1||n>6)return;
+ const playerBatting=solo.battingSide==='player';
+ const batterChoice=playerBatting?n:computerNumber();
+ const bowlerChoice=playerBatting?computerNumber():n;
+ const batterName=playerBatting?solo.playerName:solo.computerName;
+ const bowlerName=playerBatting?solo.computerName:solo.playerName;
+ const wicket=batterChoice===bowlerChoice;
+ const runs=wicket?0:batterChoice;
+ const event={id:++solo.eventSeq,innings:solo.innings,ball_no:solo.balls+1,batter_name:batterName,bowler_name:bowlerName,batter_choice:batterChoice,bowler_choice:bowlerChoice,runs:runs,wicket:wicket,wicket_no:wicket?solo.wicketsLost+1:0};
+ solo.events.unshift(event);
+ solo.score+=runs;solo.balls++;if(wicket)solo.wicketsLost++;
+ const inningsEnded=solo.wicketsLost>=solo.wicketLimit||solo.balls>=solo.overs*6||(solo.innings===2&&solo.score>solo.firstScore);
+ let inningsChanged=false;
+ if(inningsEnded){
+  if(solo.innings===1){
+   solo.firstScore=solo.score;solo.innings=2;solo.battingSide=solo.firstBattingSide==='player'?'computer':'player';solo.score=0;solo.balls=0;solo.wicketsLost=0;solo.target=solo.firstScore+1;inningsChanged=true;
+  }else{
+   solo.secondScore=solo.score;solo.status='completed';finishSoloResult();
+  }
+ }
+ renderSolo();
+ const d=soloRoomData(),kind=event.wicket||event.runs===4||event.runs===6;
+ if(inningsChanged){
+  const finalWicket=event.wicket&&event.wicket_no>=solo.wicketLimit;
+  if(kind&&!finalWicket)celebrateEvent(event,d);
+  const hasMoment=kind&&!finalWicket;
+  setTimeout(()=>showInningsChange(d,solo.playerName,solo.computerName),hasMoment?2150:250);
+ }else if(solo.status==='completed'){
+  if(kind)celebrateEvent(event,d);else showSoloResult();
+ }else if(kind){
+  celebrateEvent(event,d);
+ }
+}
+function finishSoloResult(){
+ const playerScore=solo.firstBattingSide==='player'?solo.firstScore:solo.secondScore;
+ const computerScore=solo.firstBattingSide==='computer'?solo.firstScore:solo.secondScore;
+ if(playerScore===computerScore){solo.resultText='Match tied! Both sides scored '+playerScore+' runs.';return}
+ const playerWon=playerScore>computerScore,winnerSide=playerWon?'player':'computer';
+ if(winnerSide===solo.firstBattingSide){
+  const margin=Math.abs(playerScore-computerScore);
+  solo.resultText=(playerWon?'You':'Computer')+' won by '+margin+' run(s)!';
+ }else{
+  const remaining=Math.max(0,solo.wicketLimit-solo.wicketsLost);
+  solo.resultText=(playerWon?'You':'Computer')+' won by '+remaining+' wicket(s)!';
+ }
+}
+function showSoloResult(){
+ if(!solo)return;
+ const playerScore=solo.firstBattingSide==='player'?solo.firstScore:solo.secondScore;
+ const computerScore=solo.firstBattingSide==='computer'?solo.firstScore:solo.secondScore;
+ const title=playerScore===computerScore?'MATCH TIED!':playerScore>computerScore?'YOU WON!':'YOU LOST!';
+ const cls=playerScore===computerScore?'innings':playerScore>computerScore?'winner':'loser';
+ const icon=playerScore===computerScore?'🤝':playerScore>computerScore?'🏆':'😔';
+ const fx=document.getElementById('momentFx');if(!fx)return;
+ fx.innerHTML='<div class="moment-backdrop"></div><div class="moment-card '+cls+'"><div class="moment-icon">'+icon+'</div><strong>'+title+'</strong><span>'+esc(solo.resultText)+'</span><div class="moment-detail">You '+playerScore+' · Computer '+computerScore+'</div></div><div class="moment-hint">Tap anywhere to dismiss</div>';
+ fx.classList.add('active');
+ const card=fx.querySelector('.moment-card');card.addEventListener('animationend',ev=>{if(ev.target!==card)return;fx.classList.remove('active');fx.innerHTML=''}, {once:true});
+}
+function leaveSolo(){solo=null;home();notify('Back to the main menu.')}
+function rematchSolo(){if(!solo)return;const name=solo.playerName,overs=solo.overs,wickets=solo.wicketLimit;createSoloGame(name,overs,wickets)}
+
+const code=new URLSearchParams(location.search).get('room');if(code){const saved=localStorage.getItem('hc-room-'+code.toUpperCase());if(saved){try{current=JSON.parse(saved);enter()}catch{home(code.toUpperCase())}}else home(code.toUpperCase())}else home();
+</script></body></html>
